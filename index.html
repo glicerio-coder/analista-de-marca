@@ -96,27 +96,20 @@
   .btn-analisar:disabled { cursor: progress; opacity: .75; }
   .btn-analisar .play { width: 58px; height: 64px; align-self: center; color: var(--lima); }
   .btn-analisar .spinner { align-self: center; width: 46px; height: 46px; border: 4px solid var(--lima); border-top-color: transparent; }
-  .plataforma { margin-top: 18px; background: #fff; border: 1.5px dashed var(--tracejado); border-radius: 10px; }
-  .plataforma[open] { border-style: solid; border-color: var(--azul); }
-  .plataforma summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; font-size: 14.5px; color: var(--ink); }
-  .plataforma summary::-webkit-details-marker { display: none; }
-  .plataforma summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 10px; }
-  .pm-chamada b { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--roxo); margin-right: 4px; }
-  .pm-seta { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--roxo); color: #fff; display: grid; place-items: center; transition: transform .2s; }
-  .pm-seta svg { width: 18px; height: 18px; }
-  .plataforma[open] .pm-seta { transform: rotate(180deg); }
-  .pm-conta { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--roxo); background: #F0F0FF; padding: 3px 10px; border-radius: 99px; }
+  .plataforma { margin-top: 26px; }
+  .plataforma .etapa-tit .opc { text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
+  .pm-conta { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--roxo); background: #F0F0FF; padding: 3px 10px; border-radius: 99px; text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
   .pm-conta:empty { display: none; }
-  .pm-intro { margin: 0 18px 14px; font-size: 13.5px; color: var(--muted); }
-  .pm-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 18px; }
+  .pm-intro { margin: -2px 0 4px; font-size: 13.5px; color: var(--muted); }
+  .pm-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pm-campo { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
   .pm-campo:focus-within { border-color: var(--azul); border-style: solid; }
   .pm-campo .rot { font-size: 11px; }
   .pm-campo textarea { border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
   .pm-campo textarea:focus { outline: none; }
-  .pm-acoes { margin: 10px 18px 14px; font-size: 13px; text-align: right; }
+  .pm-acoes { margin: 0; font-size: 13px; text-align: right; }
   @media (max-width: 900px) { .pm-grade { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 720px) { .pm-grade { grid-template-columns: 1fr; padding: 0 12px; } .plataforma summary { padding: 12px; font-size: 14px; } .pm-intro { margin: 0 12px 12px; } }
+  @media (max-width: 720px) { .pm-grade { grid-template-columns: 1fr; } }
   .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; border-top-color: transparent; animation: spin .8s linear infinite; display: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .apoio { margin: 14px 2px 0; font-size: 13px; color: var(--muted); }
@@ -342,13 +335,9 @@
           </button>
         </div>
       </div>
-      <details class="plataforma" id="plataforma">
-        <summary>
-          <span class="pm-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="pm-chamada"><b>Quer deixar suas informações ainda mais precisas?</b> Preencha aqui a sua plataforma de marca.</span>
-          <span class="pm-conta" id="pm-conta"></span>
-        </summary>
-        <p class="pm-intro">Tudo é opcional: preencha só o que você já tem definido. A IA usa essas respostas para julgar se a peça conversa com a estratégia da marca, não só com o manual visual. Fica salvo neste navegador.</p>
+      <div class="etapa plataforma" id="plataforma">
+        <p class="etapa-tit"><b>05</b><span>Plataforma de marca</span><span class="opc">opcional</span><span class="pm-conta" id="pm-conta"></span></p>
+        <p class="pm-intro">O preenchimento é opcional. Responda só o que já tiver definido: isso deixa a análise mais precisa.</p>
         <div class="pm-grade">
           <label class="caixa pm-campo"><span class="rot">Propósito</span><textarea id="pm-proposito" data-pm="proposito" rows="2" placeholder="Por que a marca existe, além de vender?"></textarea></label>
           <label class="caixa pm-campo"><span class="rot">Missão</span><textarea id="pm-missao" data-pm="missao" rows="2" placeholder="O que a marca faz, para quem e como."></textarea></label>
@@ -364,7 +353,7 @@
           <label class="caixa pm-campo"><span class="rot">Território e atributos</span><textarea id="pm-territorio" data-pm="territorio" rows="2" placeholder="Universos, temas e atributos que a marca quer ocupar. Ex.: beleza real, autoestima, cor"></textarea></label>
         </div>
         <p class="pm-acoes"><button type="button" class="link-btn" id="pm-limpar">Limpar plataforma</button></p>
-      </details>
+      </div>
       <p class="apoio hidden" id="apoio-exemplo"><span class="exemplo-ativo">✅ Usando o manual de exemplo da <strong>Aurora Café</strong> <a href="/dados/manual-exemplo-aurora-cafe.md" target="_blank" rel="noopener">ver</a></span> <button type="button" class="link-btn" id="sair-exemplo">usar o meu manual</button></p>
       <p class="apoio hidden" id="apoio-cliente"><span class="exemplo-ativo">✅ Usando o manual salvo de <strong id="apoio-cliente-nome"></strong></span> <button type="button" class="link-btn" id="apoio-trocar">atualizar manual</button></p>
       <p class="status" id="status" aria-live="polite"></p>
