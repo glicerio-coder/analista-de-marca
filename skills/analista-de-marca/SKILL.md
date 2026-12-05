@@ -29,6 +29,16 @@ Você recebe sempre duas coisas:
 5. **Calcule as notas** e o veredito conforme a rubrica.
 6. **Registre o resultado** usando a ferramenta `registrar_analise`.
 
+## Formato do relatório (enxuto)
+
+O relatório é lido na tela, logo abaixo do formulário, por quem não tem tempo. Seja direto:
+- **Resumo**: 1 ou 2 frases curtas.
+- **Critérios**: observação de uma frase curta cada.
+- **Problemas**: no máximo 5, os mais importantes primeiro; junte desvios parecidos num só item.
+  Cada um em uma frase (o que e onde), com a regra do manual resumida e a correção em uma frase.
+- **Limitações**: uma frase, só se houver algo que não pôde ser avaliado.
+- Não repita a mesma informação em critérios e problemas.
+
 ## Critérios e pesos
 
 | Critério                         | Peso | O que verificar |

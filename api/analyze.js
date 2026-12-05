@@ -24,8 +24,7 @@ const FERRAMENTA_RELATORIO = {
     properties: {
       marca_identificada: { type: 'string', description: 'Nome da marca segundo o manual.' },
       tipo_de_peca: { type: 'string', description: 'Ex.: post de feed, story, anúncio impresso, quadros de vídeo.' },
-      descricao_da_peca: { type: 'string', description: 'Descrição objetiva do que aparece na peça (2 a 4 frases).' },
-      resumo: { type: 'string', description: 'Parecer geral em 2 a 4 frases.' },
+      resumo: { type: 'string', description: 'Parecer geral em 1 ou 2 frases curtas (no máximo 35 palavras).' },
       nota_geral: { type: 'integer', minimum: 0, maximum: 100 },
       veredito: { type: 'string', enum: ['Aprovada', 'Aprovada com ajustes', 'Reprovada'] },
       criterios: {
@@ -37,30 +36,30 @@ const FERRAMENTA_RELATORIO = {
             peso: { type: 'integer' },
             nota: { type: 'integer', minimum: 0, maximum: 10 },
             status: { type: 'string', enum: ['conforme', 'parcial', 'não conforme', 'não avaliável'] },
-            observacao: { type: 'string' }
+            observacao: { type: 'string', description: 'Uma frase curta (no máximo 15 palavras).' }
           },
           required: ['nome', 'peso', 'nota', 'status', 'observacao']
         }
       },
       problemas: {
         type: 'array',
+        maxItems: 5,
+        description: 'No máximo 5 problemas, os mais importantes primeiro. Junte desvios parecidos num só item.',
         items: {
           type: 'object',
           properties: {
             gravidade: { type: 'string', enum: ['alta', 'média', 'baixa'] },
-            onde: { type: 'string', description: 'Onde o problema aparece na peça.' },
-            descricao: { type: 'string' },
-            regra_do_manual: { type: 'string', description: 'Regra violada, citada do manual.' },
-            como_corrigir: { type: 'string' }
+            descricao: { type: 'string', description: 'O problema e onde ele aparece na peça, numa frase curta (no máximo 20 palavras).' },
+            regra_do_manual: { type: 'string', description: 'Regra violada, resumida do manual (no máximo 15 palavras).' },
+            como_corrigir: { type: 'string', description: 'Correção objetiva numa frase (no máximo 20 palavras).' }
           },
-          required: ['gravidade', 'onde', 'descricao', 'regra_do_manual', 'como_corrigir']
+          required: ['gravidade', 'descricao', 'regra_do_manual', 'como_corrigir']
         }
       },
-      pontos_fortes: { type: 'array', items: { type: 'string' } },
-      limitacoes: { type: 'string', description: 'O que não pôde ser avaliado e por quê.' }
+      limitacoes: { type: 'string', description: 'O que não pôde ser avaliado, em uma frase curta. Vazio se não houver.' }
     },
-    required: ['marca_identificada', 'tipo_de_peca', 'descricao_da_peca', 'resumo', 'nota_geral',
-      'veredito', 'criterios', 'problemas', 'pontos_fortes', 'limitacoes']
+    required: ['marca_identificada', 'tipo_de_peca', 'resumo', 'nota_geral',
+      'veredito', 'criterios', 'problemas', 'limitacoes']
   }
 };
 
@@ -116,6 +115,15 @@ module.exports = async function handler(req, res) {
     }
 
     // 2) Peça
+    // Plataforma de marca informada pelo usuário (estratégia: propósito, posicionamento, tom etc.)
+    const ROTULOS_PLATAFORMA = { proposito: 'Propósito', missao: 'Missão', visao: 'Visão', valores: 'Valores', posicionamento: 'Posicionamento', diferencial: 'Proposta de valor e diferencial', persona: 'Público-alvo e persona', personalidade: 'Personalidade', fala: 'Tom de voz: como fala', naofala: 'Tom de voz: como não fala', promessa: 'Promessa da marca', territorio: 'Território e atributos' };
+    const plataforma = (contexto && contexto.plataforma) || {};
+    const linhasPlataforma = Object.entries(ROTULOS_PLATAFORMA)
+      .filter(([k]) => plataforma[k])
+      .map(([k, rotulo]) => `- ${rotulo}: ${String(plataforma[k]).slice(0, 1200)}`);
+    if (linhasPlataforma.length) {
+      conteudo.push({ type: 'text', text: '# PLATAFORMA DE MARCA (informada pelo usuário)\nUse como contexto estratégico: avalie se a mensagem, o tom e a imagem da peça estão coerentes com estes pontos. O manual continua sendo a fonte da verdade para regras visuais.\n' + linhasPlataforma.join('\n') });
+    }
     conteudo.push({ type: 'text', text: '# PEÇA A SER ANALISADA' });
     let infoPeca = `Tipo de arquivo enviado: ${peca.tipo}.`;
     if (peca.tipo === 'video') {
@@ -124,8 +132,15 @@ module.exports = async function handler(req, res) {
     if (peca.largura && peca.altura) {
       infoPeca += ` Dimensões originais: ${peca.largura}×${peca.altura} px.`;
     }
+    if (contexto && contexto.empresa) infoPeca += ` Empresa informada pelo usuário: ${String(contexto.empresa).slice(0, 120)}.`;
+    if (contexto && contexto.segmento) infoPeca += ` Segmento de mercado: ${String(contexto.segmento).slice(0, 120)}.`;
+    const marca = (contexto && contexto.marca) || {};
+    const rotulosMarca = { publico: 'Público-alvo', site: 'Site ou Instagram', personalidade: 'Personalidade da marca (segundo o cliente)', concorrentes: 'Principais concorrentes' };
+    for (const [campo, rotulo] of Object.entries(rotulosMarca)) {
+      if (marca[campo]) infoPeca += ` ${rotulo}: ${String(marca[campo]).slice(0, 300)}.`;
+    }
     if (contexto && contexto.canal) infoPeca += ` Canal informado pelo usuário: ${contexto.canal}.`;
-    if (contexto && contexto.observacoes) infoPeca += ` Observações do usuário: ${String(contexto.observacoes).slice(0, 1500)}`;
+    if (contexto && contexto.observacoes) infoPeca += ` Sobre a empresa, segundo o usuário: ${String(contexto.observacoes).slice(0, 1500)}`;
     conteudo.push({ type: 'text', text: infoPeca });
 
     if (peca.tipo === 'pdf' && peca.data) {
@@ -152,6 +167,7 @@ module.exports = async function handler(req, res) {
         (temLogosOficiais
           ? 'Antes de tudo, compare o logotipo da peça com as imagens oficiais do logo, letra por letra; se o desenho for diferente (outra fonte, sem os recortes ou detalhes característicos), o logotipo está errado. '
           : 'Confira com atenção o desenho do logotipo, não apenas o nome e a cor. ') +
+        'O relatório deve ser enxuto: frases curtas, no máximo 5 problemas (os mais importantes), sem repetir a mesma informação em critérios e problemas. ' +
         'Ao terminar, chame a ferramenta registrar_analise uma única vez com o relatório completo. Não escreva o relatório em texto: ele deve ir somente na ferramenta.'
     });
 
