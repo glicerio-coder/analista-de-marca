@@ -81,6 +81,10 @@
   .campo-texto { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px 8px; }
   .campo-texto input { width: 100%; border: 0; background: none; padding: 2px 0; font: 500 14.5px 'Inter', sans-serif; color: var(--ink); }
   .campo-texto input:focus { outline: none; }
+  .campo-texto select { width: 100%; border: 0; background: none; padding: 2px 0; font: 500 14.5px 'Inter', sans-serif; color: var(--ink); cursor: pointer; appearance: auto; }
+  .campo-texto select:focus { outline: none; }
+  .campo-texto select:invalid { color: #9AA3B5; }
+  .campo-tipo.falta { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(200,52,43,.12); }
   .campo-texto input::placeholder, .campo-sobre textarea::placeholder, .pm-campo textarea::placeholder { color: #9AA3B5; opacity: 1; }
   .campo-sobre { flex: 1; padding: 12px 12px 6px; display: flex; flex-direction: column; }
   .campo-sobre textarea { flex: 1; min-height: 70px; border: 0; resize: vertical; font: inherit; font-size: 14px; padding: 6px 0 0; background: none; color: var(--ink); }
@@ -361,6 +365,15 @@
             <small>Imagem, PDF ou vídeo curto</small>
             <span class="arq-nome" id="nome-peca"></span>
           </label>
+          <label class="caixa campo-texto campo-tipo"><span class="rot">Tipo de peça <span class="obrig">*</span></span>
+            <select id="tipo-peca" required>
+              <option value="">Escolha o tipo</option>
+              <option>Stories do Instagram</option><option>Post de feed</option><option>Carrossel</option><option>Reels / vídeo curto</option>
+              <option>Anúncio impresso</option><option>Banner digital</option><option>Outdoor / mídia exterior</option><option>Embalagem</option>
+              <option>E-mail marketing</option><option>Apresentação</option><option>Outro</option>
+            </select>
+          </label>
+          <label class="caixa campo-texto"><span class="rot">Detalhes da peça <i class="opc" id="detalhe-opc">(opcional)</i></span><input type="text" id="detalhe-peca" placeholder="Ex.: campanha Dia das Mães, lançamento" autocomplete="off"></label>
         </div>
         <div class="etapa etapa-4">
           <p class="etapa-tit"><b>04</b><span>Resultado</span></p>
@@ -498,6 +511,7 @@
   const LIMITE_PAYLOAD = 4_200_000; // caracteres (limite da hospedagem ~4,5 MB)
   let arquivoManual = null;
   let arquivoPeca = null;
+  let tituloRelatorio = 'Relatório detalhado';
   let usarExemplo = false;     // manual de exemplo (Aurora Café), para testar sem ter um manual
 
   // ---------- Interface ----------
@@ -1101,6 +1115,12 @@
   ajustarCamposPm();
   // Segmento começa em branco (o navegador às vezes restaura o último valor); só o manual ou a conta preenchem
   $('segmento').value = '';
+  $('tipo-peca').addEventListener('change', () => {
+    $('tipo-peca').closest('.campo-tipo').classList.remove('falta');
+    const outro = $('tipo-peca').value === 'Outro';
+    $('detalhe-opc').textContent = outro ? '(conte qual é)' : '(opcional)';
+    $('detalhe-peca').placeholder = outro ? 'Ex.: cardápio, crachá, fachada' : 'Ex.: campanha Dia das Mães, lançamento';
+  });
 
   // ---------- Prévia da peça para mostrar ao lado do relatório ----------
   // Guarda as imagens antes de o payload ser enxugado (as prévias não vão para o servidor).
@@ -1126,6 +1146,10 @@
     const btn = $('btn-analisar');
     try {
       btn.disabled = true; $('spinner').style.display = 'inline-block'; $('btn-play').style.display = 'none'; $('btn-txt').innerHTML = 'Analisando…';
+      const tipoPeca = $('tipo-peca').value;
+      const detalhePeca = $('detalhe-peca').value.trim();
+      if (!tipoPeca) { $('tipo-peca').closest('.campo-tipo').classList.add('falta'); $('tipo-peca').focus(); throw new Error('Escolha o tipo de peça na etapa 03.'); }
+      if (tipoPeca === 'Outro' && !detalhePeca) { $('detalhe-peca').focus(); throw new Error('Conte qual é o tipo da peça no campo "Detalhes da peça".'); }
       const manual = await prepararManual();
       if (manual.tipo === 'cliente' && cliente && !(cliente.logos && cliente.logos.length) && cliente.manual && cliente.manual.origem === 'pdf') {
         status('Lendo o manual do cliente (só na primeira vez)…');
@@ -1139,11 +1163,12 @@
       }
       delete peca.fonte;
       (peca.imagens || []).forEach((im) => { delete im.preview; delete im.w; delete im.h; });
-      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim() || ((cliente && cliente.marca && cliente.marca.segmento) || ''), marca: (cliente && cliente.marca) || {}, plataforma: dadosPlataforma(), observacoes: $('sobre-empresa').value.trim() } });
+      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim() || ((cliente && cliente.marca && cliente.marca.segmento) || ''), marca: (cliente && cliente.marca) || {}, plataforma: dadosPlataforma(), observacoes: $('sobre-empresa').value.trim(), tipoPeca, detalhePeca } });
       if (payload.length > LIMITE_PAYLOAD) throw new Error('Os arquivos somados ficaram grandes demais (máx. ~4 MB). Use um manual menor ou cole as regras como texto.');
       status('Lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
       $('resultado').innerHTML = '<p class="r-vazio">Analisando a peça…</p>';
-      $('relatorio-titulo').textContent = 'Relatório detalhado'; $('relatorio-aviso').classList.add('hidden');
+      tituloRelatorio = 'Relatório detalhado: ' + (tipoPeca === 'Outro' ? detalhePeca : tipoPeca);
+      $('relatorio-titulo').textContent = tituloRelatorio; $('relatorio-aviso').classList.add('hidden');
       const resp = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
       let dados;
       try { dados = await resp.json(); } catch (_) { throw new Error(resp.status === 413 ? 'Arquivos grandes demais para enviar.' : 'O servidor não respondeu corretamente (código ' + resp.status + ').'); }
@@ -1177,7 +1202,8 @@
   }
 
   function renderizar(r, modelo, previa, exemplo) {
-    $('relatorio-titulo').innerHTML = exemplo ? 'Veja aqui um <b>exemplo</b> de relatório para empresa de cosméticos:' : 'Relatório detalhado';
+    if (exemplo) $('relatorio-titulo').innerHTML = 'Veja aqui um <b>exemplo</b> de relatório para empresa de cosméticos:';
+    else $('relatorio-titulo').textContent = tituloRelatorio;
     $('relatorio-aviso').classList.toggle('hidden', !exemplo);
     const lateral = htmlPrevia(previa);
     const nota = Math.max(0, Math.min(100, Number(r.nota_geral) || 0));

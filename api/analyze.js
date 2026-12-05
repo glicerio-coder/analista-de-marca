@@ -139,6 +139,8 @@ module.exports = async function handler(req, res) {
     for (const [campo, rotulo] of Object.entries(rotulosMarca)) {
       if (marca[campo]) infoPeca += ` ${rotulo}: ${String(marca[campo]).slice(0, 300)}.`;
     }
+    if (contexto && contexto.tipoPeca) infoPeca += ` Tipo de peça informado pelo usuário: ${String(contexto.tipoPeca).slice(0, 80)}${contexto.detalhePeca ? ' (' + String(contexto.detalhePeca).slice(0, 200) + ')' : ''}. Avalie os requisitos do canal/formato para esse tipo.`;
+    else if (contexto && contexto.detalhePeca) infoPeca += ` Detalhes da peça: ${String(contexto.detalhePeca).slice(0, 200)}.`;
     if (contexto && contexto.canal) infoPeca += ` Canal informado pelo usuário: ${contexto.canal}.`;
     if (contexto && contexto.observacoes) infoPeca += ` Sobre a empresa, segundo o usuário: ${String(contexto.observacoes).slice(0, 1500)}`;
     conteudo.push({ type: 'text', text: infoPeca });
