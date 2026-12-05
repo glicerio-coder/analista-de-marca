@@ -103,6 +103,7 @@
   /* Relatório (enxuto) */
   #relatorio { padding: 36px 0 10px; scroll-margin-top: 16px; }
   #relatorio > h2 { font-weight: 500; font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -0.01em; margin: 0 0 18px 56px; }
+  #relatorio-aviso { margin: -10px 0 16px 56px; font-size: 14px; }
   .r-vazio { margin: 0 0 0 56px; color: var(--muted); }
   .r-card { border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 14px; background: #fff; }
   .r-topo { display: grid; grid-template-columns: 104px 1fr; gap: 22px; align-items: center; }
@@ -208,7 +209,7 @@
     .painel { padding: 16px; }
     .grade { grid-template-columns: 1fr; }
     .campo-sobre { grid-column: auto; }
-    #relatorio > h2, .r-vazio { margin-left: 0; }
+    #relatorio > h2, .r-vazio, #relatorio-aviso { margin-left: 0; }
     .r-topo { grid-template-columns: 1fr; justify-items: start; }
     .crits { grid-template-columns: 1fr; }
     .r-grid { grid-template-columns: 1fr; }
@@ -286,8 +287,9 @@
   </section>
 
   <section id="relatorio" aria-live="polite">
-    <h2>Relatório detalhado</h2>
-    <div id="resultado"><p class="r-vazio">Envie a peça acima: o relatório aparece aqui, com a nota, os critérios e o que corrigir.</p></div>
+    <h2 id="relatorio-titulo">Exemplo de relatório</h2>
+    <p class="r-vazio" id="relatorio-aviso">Uma peça já analisada, para você ver como fica. Quando você analisar a sua, o relatório dela aparece aqui no lugar.</p>
+    <div id="resultado"></div>
   </section>
 
   <section class="bloco" id="sobre">
@@ -799,6 +801,7 @@
       if (payload.length > LIMITE_PAYLOAD) throw new Error('Os arquivos somados ficaram grandes demais (máx. ~4 MB). Use um manual menor ou cole as regras como texto.');
       status('A IA está lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
       $('resultado').innerHTML = '<p class="r-vazio">Analisando a peça…</p>';
+      $('relatorio-titulo').textContent = 'Relatório detalhado'; $('relatorio-aviso').classList.add('hidden');
       const resp = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
       let dados;
       try { dados = await resp.json(); } catch (_) { throw new Error(resp.status === 413 ? 'Arquivos grandes demais para enviar.' : 'O servidor não respondeu corretamente (código ' + resp.status + ').'); }
@@ -807,6 +810,7 @@
       status('');
     } catch (e) {
       erro(e.message); status('');
+      if ($('resultado').textContent.trim() === 'Analisando a peça…') mostrarExemplo();
     } finally {
       btn.disabled = false; $('spinner').style.display = 'none'; $('btn-play').style.display = ''; $('btn-txt').innerHTML = 'Analisar<br>peça';
     }
@@ -830,7 +834,9 @@
     </aside>`;
   }
 
-  function renderizar(r, modelo, previa) {
+  function renderizar(r, modelo, previa, exemplo) {
+    $('relatorio-titulo').textContent = exemplo ? 'Exemplo de relatório' : 'Relatório detalhado';
+    $('relatorio-aviso').classList.toggle('hidden', !exemplo);
     const lateral = htmlPrevia(previa);
     const nota = Math.max(0, Math.min(100, Number(r.nota_geral) || 0));
     const ordem = { 'alta': 0, 'média': 1, 'baixa': 2 };
@@ -879,8 +885,31 @@
       </div>
     `;
     $('resultado').innerHTML = html;
-    $('relatorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!exemplo) $('relatorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  // Relatório de exemplo (análise real de uma peça da OHMEA), fixo na home até o visitante analisar a dele
+  const EXEMPLO = {
+    nota_geral: 12, veredito: 'Reprovada',
+    resumo: 'A peça ignora a identidade da OHMEA: logo redesenhado em fonte pop, paleta neon, efeitos e tom exagerado. Só a diversidade da modelo se alinha ao manual.',
+    marca_identificada: 'OHMEA', tipo_de_peca: 'Post de feed (imagem quadrada)',
+    criterios: [
+      { nome: 'Logotipo', nota: 0, status: 'não conforme' },
+      { nome: 'Cores', nota: 0, status: 'não conforme' },
+      { nome: 'Tipografia', nota: 1, status: 'não conforme' },
+      { nome: 'Layout e composição', nota: 2, status: 'não conforme' },
+      { nome: 'Imagem e fotografia', nota: 3, status: 'não conforme' },
+      { nome: 'Tom de voz e texto', nota: 2, status: 'não conforme' },
+      { nome: 'Requisitos do canal/formato', nota: 5, status: 'parcial' }
+    ],
+    problemas: [
+      { gravidade: 'alta', descricao: 'Logotipo no canto superior esquerdo foi digitado em outra fonte: O é elipse simples, sem a ondulação no topo, e M, E e A diferem.', como_corrigir: 'Substituir pelo arquivo oficial do logo branco, com o O de reentrância característica, sobre o fundo Marrom Ohmea.', regra_do_manual: 'Não reconstruir o logo com outra fonte; usar apenas arquivos oficiais.' },
+      { gravidade: 'baixa', descricao: 'A área de proteção do logo no canto superior esquerdo parece apertada em relação às bordas.', como_corrigir: 'Conferir e ampliar a margem ao redor do logo oficial, se necessário.', regra_do_manual: 'Área de proteção mínima x = metade da altura do O.' }
+    ],
+    limitacoes: 'Fonte e cores estimadas visualmente; resolução da peça é baixa.'
+  };
+  function mostrarExemplo() { renderizar(EXEMPLO, 'claude-sonnet-5-5', { tipo: 'imagem', nome: 'Ohmea 02.png', imagens: ['/assets/exemplo-ohmea.jpg'] }, true); }
+  mostrarExemplo();
 
   atualizarFonteManual();
 })();
