@@ -115,6 +115,15 @@ module.exports = async function handler(req, res) {
     }
 
     // 2) Peça
+    // Plataforma de marca informada pelo usuário (estratégia: propósito, posicionamento, tom etc.)
+    const ROTULOS_PLATAFORMA = { proposito: 'Propósito', missao: 'Missão', visao: 'Visão', valores: 'Valores', posicionamento: 'Posicionamento', diferencial: 'Proposta de valor e diferencial', persona: 'Público-alvo e persona', personalidade: 'Personalidade', fala: 'Tom de voz: como fala', naofala: 'Tom de voz: como não fala', promessa: 'Promessa da marca', territorio: 'Território e atributos' };
+    const plataforma = (contexto && contexto.plataforma) || {};
+    const linhasPlataforma = Object.entries(ROTULOS_PLATAFORMA)
+      .filter(([k]) => plataforma[k])
+      .map(([k, rotulo]) => `- ${rotulo}: ${String(plataforma[k]).slice(0, 1200)}`);
+    if (linhasPlataforma.length) {
+      conteudo.push({ type: 'text', text: '# PLATAFORMA DE MARCA (informada pelo usuário)\nUse como contexto estratégico: avalie se a mensagem, o tom e a imagem da peça estão coerentes com estes pontos. O manual continua sendo a fonte da verdade para regras visuais.\n' + linhasPlataforma.join('\n') });
+    }
     conteudo.push({ type: 'text', text: '# PEÇA A SER ANALISADA' });
     let infoPeca = `Tipo de arquivo enviado: ${peca.tipo}.`;
     if (peca.tipo === 'video') {

@@ -95,6 +95,27 @@
   .btn-analisar:disabled { cursor: progress; opacity: .75; }
   .btn-analisar .play { width: 58px; height: 64px; align-self: center; color: var(--lima); }
   .btn-analisar .spinner { align-self: center; width: 46px; height: 46px; border: 4px solid var(--lima); border-top-color: transparent; }
+  .plataforma { margin-top: 18px; background: #fff; border: 1.5px dashed var(--tracejado); border-radius: 10px; }
+  .plataforma[open] { border-style: solid; border-color: var(--azul); }
+  .plataforma summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; font-size: 14.5px; color: var(--ink); }
+  .plataforma summary::-webkit-details-marker { display: none; }
+  .plataforma summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 10px; }
+  .pm-chamada b { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--roxo); margin-right: 4px; }
+  .pm-seta { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--roxo); color: #fff; display: grid; place-items: center; transition: transform .2s; }
+  .pm-seta svg { width: 18px; height: 18px; }
+  .plataforma[open] .pm-seta { transform: rotate(180deg); }
+  .pm-conta { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--roxo); background: #F0F0FF; padding: 3px 10px; border-radius: 99px; }
+  .pm-conta:empty { display: none; }
+  .pm-intro { margin: 0 18px 14px; font-size: 13.5px; color: var(--muted); }
+  .pm-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 18px; }
+  .pm-campo { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
+  .pm-campo:focus-within { border-color: var(--azul); border-style: solid; }
+  .pm-campo .rot { font-size: 11px; }
+  .pm-campo textarea { border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
+  .pm-campo textarea:focus { outline: none; }
+  .pm-acoes { margin: 10px 18px 14px; font-size: 13px; text-align: right; }
+  @media (max-width: 900px) { .pm-grade { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 720px) { .pm-grade { grid-template-columns: 1fr; padding: 0 12px; } .plataforma summary { padding: 12px; font-size: 14px; } .pm-intro { margin: 0 12px 12px; } }
   .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; border-top-color: transparent; animation: spin .8s linear infinite; display: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .apoio { margin: 14px 2px 0; font-size: 13px; color: var(--muted); }
@@ -320,6 +341,29 @@
           </button>
         </div>
       </div>
+      <details class="plataforma" id="plataforma">
+        <summary>
+          <span class="pm-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="pm-chamada"><b>Quer deixar suas informações ainda mais precisas?</b> Preencha aqui a sua plataforma de marca.</span>
+          <span class="pm-conta" id="pm-conta"></span>
+        </summary>
+        <p class="pm-intro">Tudo é opcional: preencha só o que você já tem definido. A IA usa essas respostas para julgar se a peça conversa com a estratégia da marca, não só com o manual visual. Fica salvo neste navegador.</p>
+        <div class="pm-grade">
+          <label class="caixa pm-campo"><span class="rot">Propósito</span><textarea id="pm-proposito" data-pm="proposito" rows="2" placeholder="Por que a marca existe, além de vender?"></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Missão</span><textarea id="pm-missao" data-pm="missao" rows="2" placeholder="O que a marca faz, para quem e como."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Visão</span><textarea id="pm-visao" data-pm="visao" rows="2" placeholder="Onde a marca quer chegar nos próximos anos."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Valores</span><textarea id="pm-valores" data-pm="valores" rows="2" placeholder="3 a 5 valores que guiam as decisões. Ex.: diversidade, ousadia, cuidado"></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Posicionamento</span><textarea id="pm-posicionamento" data-pm="posicionamento" rows="2" placeholder="Para [público], a [marca] é a [categoria] que [diferencial]."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Proposta de valor e diferencial</span><textarea id="pm-diferencial" data-pm="diferencial" rows="2" placeholder="O que só a sua marca entrega, e por que escolher ela."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Público-alvo e persona</span><textarea id="pm-persona" data-pm="persona" rows="2" placeholder="Quem é o cliente ideal: idade, estilo de vida, desejos, dores."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Personalidade</span><textarea id="pm-personalidade" data-pm="personalidade" rows="2" placeholder="Se a marca fosse uma pessoa, como ela seria?"></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Tom de voz: como fala</span><textarea id="pm-fala" data-pm="fala" rows="2" placeholder="Ex.: próxima, divertida, usa “você”, frases curtas"></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Tom de voz: como não fala</span><textarea id="pm-naofala" data-pm="naofala" rows="2" placeholder="Ex.: nada de gírias pesadas, jargão técnico ou exageros"></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Promessa da marca</span><textarea id="pm-promessa" data-pm="promessa" rows="2" placeholder="O compromisso que a marca faz com o cliente em toda interação."></textarea></label>
+          <label class="caixa pm-campo"><span class="rot">Território e atributos</span><textarea id="pm-territorio" data-pm="territorio" rows="2" placeholder="Universos, temas e atributos que a marca quer ocupar. Ex.: beleza real, autoestima, cor"></textarea></label>
+        </div>
+        <p class="pm-acoes"><button type="button" class="link-btn" id="pm-limpar">Limpar plataforma</button></p>
+      </details>
       <p class="apoio hidden" id="apoio-exemplo"><span class="exemplo-ativo">✅ Usando o manual de exemplo da <strong>Aurora Café</strong> <a href="/dados/manual-exemplo-aurora-cafe.md" target="_blank" rel="noopener">ver</a></span> <button type="button" class="link-btn" id="sair-exemplo">usar o meu manual</button></p>
       <p class="apoio hidden" id="apoio-cliente"><span class="exemplo-ativo">✅ Usando o manual salvo de <strong id="apoio-cliente-nome"></strong></span> <button type="button" class="link-btn" id="apoio-trocar">atualizar manual</button></p>
       <p class="status" id="status" aria-live="polite"></p>
@@ -859,6 +903,25 @@
     }
   }
 
+  // ---------- Plataforma de marca (opcional, salva neste navegador) ----------
+  const camposPm = Array.from(document.querySelectorAll('[data-pm]'));
+  function dadosPlataforma() {
+    const r = {};
+    camposPm.forEach((el) => { const v = el.value.trim(); if (v) r[el.dataset.pm] = v.slice(0, 1200); });
+    return r;
+  }
+  function atualizarContaPm() {
+    const n = Object.keys(dadosPlataforma()).length;
+    $('pm-conta').textContent = n ? n + ' de ' + camposPm.length + ' preenchidos' : '';
+  }
+  try {
+    const salvo = JSON.parse(localStorage.getItem('am-plataforma') || '{}');
+    camposPm.forEach((el) => { if (salvo[el.dataset.pm]) el.value = salvo[el.dataset.pm]; });
+  } catch (_) { /* ignora */ }
+  camposPm.forEach((el) => el.addEventListener('input', () => { guardar('am-plataforma', JSON.stringify(dadosPlataforma())); atualizarContaPm(); }));
+  $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; }); guardar('am-plataforma', '{}'); atualizarContaPm(); });
+  atualizarContaPm();
+
   // ---------- Prévia da peça para mostrar ao lado do relatório ----------
   // Guarda as imagens antes de o payload ser enxugado (as prévias não vão para o servidor).
   async function previaDaPeca(peca, arquivo) {
@@ -896,7 +959,7 @@
       }
       delete peca.fonte;
       (peca.imagens || []).forEach((im) => { delete im.preview; delete im.w; delete im.h; });
-      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim() || ((cliente && cliente.marca && cliente.marca.segmento) || ''), marca: (cliente && cliente.marca) || {}, observacoes: $('sobre-empresa').value.trim() } });
+      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim() || ((cliente && cliente.marca && cliente.marca.segmento) || ''), marca: (cliente && cliente.marca) || {}, plataforma: dadosPlataforma(), observacoes: $('sobre-empresa').value.trim() } });
       if (payload.length > LIMITE_PAYLOAD) throw new Error('Os arquivos somados ficaram grandes demais (máx. ~4 MB). Use um manual menor ou cole as regras como texto.');
       status('A IA está lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
       $('resultado').innerHTML = '<p class="r-vazio">Analisando a peça…</p>';
