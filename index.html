@@ -194,6 +194,15 @@
   .r-grid .prob .regra { font-size: 12px; }
 
   /* Sobre / Planos / rodapé */
+  .boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; }
+  .box { border-radius: 16px; padding: 30px 28px; scroll-margin-top: 16px; min-height: 260px; }
+  .box h2 { font-weight: 700; font-size: 22px; margin: 0 0 12px; }
+  .box p, .box li { margin: 0 0 10px; color: #262B3A; font-size: 14.5px; line-height: 1.55; }
+  .box ol { margin: 0; padding-left: 20px; }
+  .box-lima { background: #E8FB8A; }
+  .box-claro { background: #F2F5FD; }
+  .box-cinza { background: #BFC5D1; }
+  @media (max-width: 900px) { .boxes { grid-template-columns: 1fr; } .box { min-height: 0; } }
   .bloco { padding: 34px 0 6px; scroll-margin-top: 16px; }
   .bloco h2 { font-weight: 600; font-size: 22px; margin: 0 0 10px; }
   .bloco p { margin: 0 0 10px; color: #33384A; max-width: 760px; }
@@ -392,15 +401,24 @@
     <div id="resultado"></div>
   </section>
 
-  <section class="bloco" id="sobre">
-    <h2>Sobre</h2>
-    <p>O Analista de Marca confere, com inteligência artificial, se uma peça de comunicação (post, anúncio impresso, banner ou vídeo curto) segue o manual da marca: logotipo, cores, tipografia, layout, imagem e tom de voz. Em menos de um minuto você recebe uma nota de 0 a 100, o veredito e o que precisa ser corrigido.</p>
-  </section>
-
-  <section class="bloco" id="planos">
-    <h2>Planos</h2>
-    <p>Durante o protótipo, a análise é gratuita. Sem cadastro, você envia o manual em PDF (até 100 MB) a cada análise; o arquivo é apagado logo depois da leitura. Com cadastro, o manual da sua marca fica salvo e as próximas análises usam as regras dele automaticamente.</p>
-  </section>
+  <div class="boxes">
+    <section class="box box-lima" id="sobre">
+      <h2>Sobre</h2>
+      <p>O Analista de Marca confere, com inteligência artificial, se uma peça de comunicação (post, anúncio impresso, banner ou vídeo curto) segue o manual da marca: logotipo, cores, tipografia, layout, imagem e tom de voz. Em menos de um minuto você recebe uma nota de 0 a 100, o veredito e o que precisa ser corrigido.</p>
+    </section>
+    <section class="box box-claro" id="planos">
+      <h2>Planos</h2>
+      <p>Durante o protótipo, a análise é gratuita. Sem cadastro, você envia o manual em PDF (até 100 MB) a cada análise; o arquivo é apagado logo depois da leitura. Com cadastro, o manual da sua marca fica salvo e as próximas análises usam as regras dele automaticamente.</p>
+    </section>
+    <section class="box box-cinza" id="como-funciona">
+      <h2>Como funciona</h2>
+      <ol>
+        <li><b>Suba o manual</b> da marca em PDF. A IA lê as regras de logo, cores, fontes e tom de voz.</li>
+        <li><b>Envie a peça</b>: imagem, PDF ou vídeo curto.</li>
+        <li><b>Receba o relatório</b> com nota, critério por critério, e o que corrigir.</li>
+      </ol>
+    </section>
+  </div>
 
   <footer id="contato">
     <img src="/assets/logo-vertical.png" alt="" width="81" height="64">
