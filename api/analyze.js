@@ -170,6 +170,7 @@ module.exports = async function handler(req, res) {
           ? 'Antes de tudo, compare o logotipo da peça com as imagens oficiais do logo, letra por letra; se o desenho for diferente (outra fonte, sem os recortes ou detalhes característicos), o logotipo está errado. '
           : 'Confira com atenção o desenho do logotipo, não apenas o nome e a cor. ') +
         'Em cada critério, a observacao explica em uma linha curta por que a peça está ou não conforme, citando o que o manual pede (ex.: "Usa outra fonte; o manual pede FinalSix"). ' +
+        'Se a imagem for um print de rede social, avalie só a peça (não a interface do app) e, se a legenda aparecer, avalie-a em Tom de voz e texto. Logo na embalagem do produto conta como presença de marca. Se tipografia ou cores diferentes do institucional parecerem vir do universo de uma linha de produto ou campanha, pondere em vez de reprovar (ex.: "Não é a fonte institucional, mas parece ser a da linha do produto; se for, está adequada"). ' +
         'O relatório deve ser enxuto: frases curtas, no máximo 5 problemas (os mais importantes), sem repetir a mesma informação em critérios e problemas. ' +
         'Ao terminar, chame a ferramenta registrar_analise uma única vez com o relatório completo. Não escreva o relatório em texto: ele deve ir somente na ferramenta.'
     });

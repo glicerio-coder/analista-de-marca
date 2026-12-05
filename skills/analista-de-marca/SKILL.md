@@ -100,6 +100,42 @@ mesmo assim descaracteriza a marca. Por isso:
 5. Sem imagens oficiais do logo, compare com a descrição do manual e registre em
    "limitações" que o desenho exato do logotipo não pôde ser conferido com o arquivo oficial.
 
+## Print de tela: separe a peça da interface
+
+Muitas vezes a pessoa envia um print do Instagram (ou de outra rede/app) em vez do arquivo da peça.
+1. **Identifique o que é a peça** (a imagem do post, story ou anúncio) e o que é **interface**
+   (nome do perfil, foto de perfil, botões, curtidas, data, comentários, barra do celular, fundo branco do app).
+2. **Avalie como peça só a parte da peça.** Nunca critique cores, tipografia, layout ou espaço da interface:
+   ela não foi feita pela marca.
+3. **Se a legenda aparecer**, avalie-a dentro de "Tom de voz e texto" (linguagem, emojis, CTA, ortografia),
+   deixando claro na observação que se trata da legenda. Se a legenda não aparecer, avalie só o texto da arte.
+4. Para o critério de canal/formato, use o enquadramento real da peça (ex.: post quadrado de feed),
+   não o tamanho do print.
+
+## Presença do logo
+
+- O logo pode estar **no produto ou na embalagem** que aparece na foto. Isso conta como presença de marca.
+- Em posts de feed, stories e anúncios de produto, **não penalize a ausência de um logo aplicado na arte**
+  quando a marca aparece na embalagem, no perfil oficial ou no contexto da peça: marcas com muitas peças
+  evitam repetir a assinatura em tudo. Só trate como problema se o manual exigir o logo nesse formato
+  (cite a regra) ou se a marca não for identificável de jeito nenhum.
+- Também não critique o tamanho do logo da embalagem: ele faz parte do produto, não da diagramação da peça.
+
+## Marcas com muitos produtos, linhas e submarcas
+
+Marcas com portfólio grande (cosméticos, alimentos, varejo) costumam ter regras **institucionais** no manual,
+mas cada linha de produto, submarca ou campanha pode ter um **universo visual próprio** (tipografia, cores,
+grafismos, ilustrações), às vezes temporário.
+1. Antes de reprovar tipografia, cores ou grafismos que não são os institucionais, pergunte-se: isso parece
+   vir do **universo do produto** (embalagem, nome da linha, ingredientes, campanha sazonal)?
+2. Se parecer, **não marque "não conforme"**. Use "parcial" ou "conforme" e escreva uma ponderação curta, como:
+   "Fonte não é a institucional, mas parece ligada ao universo da linha Purità; se for, está adequada."
+   Registre no máximo como problema de gravidade **baixa** (pedindo confirmação), ou nem registre.
+3. Continue exigindo o institucional no que é da marca-mãe: logo da marca-mãe, assinatura, tom de voz geral,
+   regras que o manual declara obrigatórias em todas as peças.
+4. Só reprove quando a peça claramente contrariar uma regra explícita do manual (ex.: uso proibido de cor,
+   logo distorcido) ou quando nada indicar que o estilo vem de uma linha de produto.
+
 ## Regras de conduta
 
 - **O manual é a fonte da verdade.** Só marque "não conforme" quando houver uma regra
