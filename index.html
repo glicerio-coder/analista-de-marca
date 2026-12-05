@@ -124,7 +124,7 @@
   .pm-campo.do-manual { border: 1.5px solid #9BD62A; background: #FAFFF0; }
   .pm-campo.do-manual .rot::after { content: 'veio do manual'; margin-left: 8px; font: 600 10px 'Inter', sans-serif; text-transform: none; color: #3E6B00; background: #E6F8C6; padding: 1px 7px; border-radius: 99px; vertical-align: 1px; }
   .pm-campo .rot { font-size: 11px; }
-  .pm-campo textarea { border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
+  .pm-campo textarea { overflow: hidden; border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
   .pm-campo textarea:focus { outline: none; }
   .pm-campo { position: relative; }
   .pm-salvar { position: absolute; right: 26px; bottom: 8px; display: none; align-items: center; gap: 4px; border: 0; border-radius: 99px; padding: 4px 11px; font: 600 11.5px 'Inter', sans-serif; cursor: pointer; background: var(--azul); color: #fff; box-shadow: 0 2px 8px rgba(30,60,140,.18); }
@@ -1035,8 +1035,13 @@
       if (doManual) el.closest('.pm-campo').classList.add('do-manual');
     });
     if (n) salvarPlataforma();
+    ajustarCamposPm();
     return n;
   }
+  // Os campos crescem para mostrar o texto inteiro (nada fica escondido)
+  function ajustarAltura(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+  function ajustarCamposPm() { camposPm.forEach(ajustarAltura); }
+  window.addEventListener('resize', ajustarCamposPm);
   // Ao digitar, aparece um botão "Salvar" pequeno no próprio campo. O rascunho fica no navegador;
   // o clique salva na hora (e na conta, se a pessoa entrou) e mostra "Salvo ✓".
   function salvarAgora() {
@@ -1066,6 +1071,7 @@
       fechar = setTimeout(() => { if (campo.classList.contains('salvo')) { campo.classList.remove('salvo'); btn.textContent = 'Salvar'; } }, 2200);
     });
     el.addEventListener('input', () => {
+      ajustarAltura(el);
       campo.classList.remove('do-manual', 'salvo');
       campo.classList.add('editando');
       btn.textContent = 'Salvar';
@@ -1073,8 +1079,9 @@
       atualizarContaPm();
     });
   });
-  $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual'); }); salvarPlataforma(); });
+  $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual'); }); salvarPlataforma(); ajustarCamposPm(); });
   atualizarContaPm();
+  ajustarCamposPm();
 
   // ---------- Prévia da peça para mostrar ao lado do relatório ----------
   // Guarda as imagens antes de o payload ser enxugado (as prévias não vão para o servidor).
