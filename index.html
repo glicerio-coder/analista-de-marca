@@ -62,34 +62,39 @@
   .faixa h2 { margin: 0; font-weight: 600; font-size: clamp(19px, 2.5vw, 28px); line-height: 1.12; text-transform: uppercase; letter-spacing: .005em; }
   .faixa p { margin: 8px 0 0; color: var(--lima); font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; }
   .painel { background: var(--soft); border-radius: 0 0 18px 18px; padding: 22px 22px 24px; margin-top: -1px; }
-  .grade { display: grid; grid-template-columns: 1fr 1fr 0.8fr 0.8fr; grid-template-rows: auto 1fr; gap: 12px 18px; }
+  .grade { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 18px; align-items: stretch; }
+  .etapa { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .etapa-tit { display: flex; align-items: center; gap: 10px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--roxo); margin: 0; }
+  .etapa-tit b { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 99px; background: var(--roxo); color: #fff; font-size: 12.5px; letter-spacing: 0; }
+  .etapa-tit span { color: var(--ink); }
+  .etapa-corpo { flex: 1; display: flex; flex-direction: column; gap: 10px; }
   .caixa { background: #fff; border: 1.5px dashed var(--tracejado); border-radius: 8px; }
   .rot { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 11.5px; text-transform: uppercase; color: var(--ink); letter-spacing: .01em; }
-  .campo-nome { grid-column: 1; grid-row: 1; }
-  .campo-nome input { width: 100%; border: 0; background: none; padding: 11px 12px; font: 700 12.5px 'Montserrat', sans-serif; text-transform: uppercase; color: var(--ink); border-radius: 8px; }
-  .campo-nome input::placeholder { color: var(--ink); opacity: 1; }
-  .campo-nome input:focus { outline: 2px solid var(--azul); }
-  .campo-manual { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer; min-height: 44px; }
-  .campo-manual .rot { font-size: 9.5px; line-height: 1.35; flex: 1; }
-  .campo-manual input, .campo-peca input { display: none; }
-  .icone-up { width: 26px; height: 26px; flex: none; color: var(--azul); }
-  .campo-sobre { grid-column: 1 / 3; grid-row: 2; padding: 12px 12px 6px; display: flex; flex-direction: column; }
-  .campo-sobre textarea { flex: 1; min-height: 76px; border: 0; resize: vertical; font: inherit; font-size: 14px; padding: 6px 0 0; background: none; color: var(--ink); }
+  .campos-linha { display: grid; grid-template-columns: 0.65fr 1.35fr; gap: 10px; }
+  .campo-texto input { width: 100%; border: 0; background: none; padding: 12px; font: 700 12px 'Montserrat', sans-serif; text-transform: uppercase; color: var(--ink); border-radius: 8px; }
+  .campo-texto input::placeholder { color: var(--ink); opacity: 1; }
+  .campo-texto input:focus { outline: 2px solid var(--azul); }
+  .campo-sobre { flex: 1; padding: 12px 12px 6px; display: flex; flex-direction: column; }
+  .campo-sobre textarea { flex: 1; min-height: 70px; border: 0; resize: vertical; font: inherit; font-size: 14px; padding: 6px 0 0; background: none; color: var(--ink); }
   .campo-sobre textarea:focus { outline: none; }
-  .campo-sobre:focus-within, .campo-manual:focus-within, .campo-peca:focus-within { border-color: var(--azul); border-style: solid; }
-  .campo-peca { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 16px 14px; cursor: pointer; }
-  .campo-peca .rot { font-size: 10.5px; line-height: 1.35; }
-  .campo-peca .icone-up { width: 30px; height: 30px; }
-  .campo-peca img.mini { max-width: 100%; max-height: 92px; border-radius: 6px; border: 1px solid var(--line); }
-  .campo-manual.over, .campo-peca.over { background: #EEF6FF; border-color: var(--azul); }
-  .arq-nome { font-size: 11.5px; color: var(--muted); word-break: break-all; }
-  .campo-manual .arq-nome { display: block; font-weight: 500; text-transform: none; font-family: 'Inter', sans-serif; font-size: 11px; margin-top: 2px; color: var(--roxo); }
-  .campo-botao { grid-column: 4; grid-row: 1 / 3; display: grid; place-items: center; padding: 14px; }
-  .btn-analisar { display: inline-flex; align-items: center; gap: 12px; border: 0; cursor: pointer; background: var(--grad); color: #fff; font: 600 14px/1.05 'Montserrat', sans-serif; text-transform: uppercase; text-align: center; padding: 10px 14px 10px 20px; border-radius: 99px; box-shadow: 0 6px 16px rgba(61, 107, 255, .28); transition: transform .1s, filter .15s; }
-  .btn-analisar:hover { filter: brightness(1.07); }
-  .btn-analisar:active { transform: scale(.97); }
-  .btn-analisar:disabled { opacity: .55; cursor: progress; }
-  .btn-analisar .play { width: 0; height: 0; border-left: 17px solid var(--lima); border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-radius: 3px; }
+  .campo-sobre:focus-within, .campo-up:focus-within { border-color: var(--azul); border-style: solid; }
+  .campo-up { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 18px 14px; cursor: pointer; min-height: 190px; }
+  .campo-up input { display: none; }
+  .campo-up .rot { font-weight: 600; font-size: 11.5px; line-height: 1.4; }
+  .campo-up small { font: 500 11.5px 'Inter', sans-serif; color: var(--muted); text-transform: none; }
+  .icone-up { width: 34px; height: 34px; flex: none; color: var(--azul); }
+  .campo-up img.mini { max-width: 100%; max-height: 92px; border-radius: 6px; border: 1px solid var(--line); }
+  .campo-up.over { background: #EEF6FF; border-color: var(--azul); }
+  .campo-up.ok { border-style: solid; border-color: var(--azul); }
+  .arq-nome { font-size: 11.5px; color: var(--roxo); font-weight: 500; overflow-wrap: anywhere; }
+  .arq-nome:empty { display: none; }
+  .btn-analisar { flex: 1; min-height: 190px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; cursor: pointer; padding: 20px 18px; color: var(--ink); font: 500 clamp(14px, 1.3vw, 18px)/1.25 'Montserrat', sans-serif; text-transform: uppercase; text-align: left; transition: background .15s, border-color .15s, transform .1s; }
+  .btn-analisar:hover { background: #F7FBFF; border-color: var(--azul); }
+  .btn-analisar:active { transform: scale(.98); }
+  .btn-analisar:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+  .btn-analisar:disabled { cursor: progress; opacity: .75; }
+  .btn-analisar .play { width: 58px; height: 64px; align-self: center; color: var(--lima); }
+  .btn-analisar .spinner { align-self: center; width: 46px; height: 46px; border: 4px solid var(--lima); border-top-color: transparent; }
   .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; border-top-color: transparent; animation: spin .8s linear infinite; display: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .apoio { margin: 14px 2px 0; font-size: 13px; color: var(--muted); }
@@ -192,9 +197,11 @@
 
   @media (max-width: 900px) {
     .conta { margin-left: 22px; }
-    .grade { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
-    .campo-nome, .campo-manual, .campo-sobre, .campo-peca, .campo-botao { grid-column: auto; grid-row: auto; }
-    .campo-sobre { grid-column: 1 / -1; }
+    .grade { grid-template-columns: 1fr 1fr; }
+    .etapa-1, .etapa-4 { grid-column: 1 / -1; }
+    .etapa-4 .btn-analisar { min-height: 110px; flex-direction: row; align-items: center; justify-content: center; }
+    .etapa-4 .btn-analisar .play { width: 44px; height: 48px; }
+    .campo-up, .btn-analisar { min-height: 160px; }
   }
   @media (max-width: 720px) {
     header.topo { flex-wrap: wrap; gap: 12px 18px; }
@@ -208,7 +215,10 @@
     .faixa svg { width: 32px; height: 32px; }
     .painel { padding: 16px; }
     .grade { grid-template-columns: 1fr; }
-    .campo-sobre { grid-column: auto; }
+    .campos-linha { grid-template-columns: 1fr; }
+    .campo-up, .btn-analisar { min-height: 130px; }
+    .btn-analisar { flex-direction: row; align-items: center; gap: 18px; }
+    .btn-analisar .play { width: 40px; height: 44px; }
     #relatorio > h2, .r-vazio, #relatorio-aviso { margin-left: 0; }
     .r-topo { grid-template-columns: 1fr; justify-items: start; }
     .crits { grid-template-columns: 1fr; }
@@ -256,26 +266,49 @@
     </div>
     <div class="painel">
       <div class="grade">
-        <div class="caixa campo-nome">
-          <input type="text" id="empresa" placeholder="Nome da empresa" aria-label="Nome da empresa" autocomplete="organization">
+        <div class="etapa etapa-1">
+          <p class="etapa-tit"><b>01</b><span>Sua empresa</span></p>
+          <div class="etapa-corpo">
+            <div class="campos-linha">
+              <div class="caixa campo-texto"><input type="text" id="empresa" placeholder="Empresa" aria-label="Nome da empresa" autocomplete="organization"></div>
+              <div class="caixa campo-texto"><input type="text" id="segmento" placeholder="Segmento de mercado" aria-label="Segmento de mercado" list="segmentos"></div>
+            </div>
+            <datalist id="segmentos">
+              <option value="Alimentos e bebidas"><option value="Beleza e cosméticos"><option value="Moda e acessórios"><option value="Saúde e bem-estar"><option value="Tecnologia"><option value="Educação"><option value="Varejo"><option value="Serviços financeiros"><option value="Imobiliário"><option value="Turismo e hotelaria">
+            </datalist>
+            <label class="caixa campo-sobre">
+              <span class="rot">Preencha algumas linhas sobre a sua empresa (opcional):</span>
+              <textarea id="sobre-empresa" placeholder="Ex.: cafeteria de bairro, público jovem, tom acolhedor"></textarea>
+            </label>
+          </div>
         </div>
-        <label class="caixa campo-manual" id="drop-manual">
-          <input type="file" id="arq-manual" accept="application/pdf">
-          <span class="rot">Anexar manual de marca<br>ou identidade visual <span class="arq-nome" id="nome-manual"></span></span>
-          <svg class="icone-up" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 16V4M8 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v6h20v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </label>
-        <label class="caixa campo-sobre">
-          <span class="rot">Preencha algumas linhas sobre a sua empresa (opcional):</span>
-          <textarea id="sobre-empresa" placeholder="Ex.: cafeteria de bairro, público jovem, tom acolhedor"></textarea>
-        </label>
-        <label class="caixa campo-peca" id="drop-peca">
-          <input type="file" id="arq-peca" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,video/mp4,video/webm,video/quicktime">
-          <span class="rot">Suba aqui a peça que<br>você gostaria de<br>analisar:</span>
-          <span id="preview"><svg class="icone-up" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 16V4M8 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v6h20v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="arq-nome" id="nome-peca"></span>
-        </label>
-        <div class="caixa campo-botao">
-          <button class="btn-analisar" id="btn-analisar"><span id="btn-txt">Analisar<br>peça</span><span class="spinner" id="spinner"></span><span class="play" id="btn-play"></span></button>
+        <div class="etapa">
+          <p class="etapa-tit"><b>02</b><span>Manual de marca</span></p>
+          <label class="caixa campo-up" id="drop-manual">
+            <input type="file" id="arq-manual" accept="application/pdf">
+            <span class="rot">Suba o manual<br>de marca ou<br>identidade visual</span>
+            <svg class="icone-up" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 16V4M8 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v6h20v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <small>PDF de até 100 MB</small>
+            <span class="arq-nome" id="nome-manual"></span>
+          </label>
+        </div>
+        <div class="etapa">
+          <p class="etapa-tit"><b>03</b><span>Peça</span></p>
+          <label class="caixa campo-up" id="drop-peca">
+            <input type="file" id="arq-peca" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,video/mp4,video/webm,video/quicktime">
+            <span class="rot">Suba aqui a peça que<br>você gostaria de analisar</span>
+            <span id="preview"><svg class="icone-up" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 16V4M8 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v6h20v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <small>Imagem, PDF ou vídeo curto</small>
+            <span class="arq-nome" id="nome-peca"></span>
+          </label>
+        </div>
+        <div class="etapa etapa-4">
+          <p class="etapa-tit"><b>04</b><span>Resultado</span></p>
+          <button class="caixa btn-analisar" id="btn-analisar">
+            <svg class="play" id="btn-play" viewBox="0 0 58 64" aria-hidden="true"><path d="M8 6.5C8 2.9 12 .7 15 2.6l38 24.4c2.8 1.8 2.8 5.9 0 7.7L15 59.4C12 61.3 8 59.1 8 55.5z" fill="currentColor"/></svg>
+            <span class="spinner" id="spinner"></span>
+            <span id="btn-txt">Gerar análise<br>e relatório</span>
+          </button>
         </div>
       </div>
       <p class="apoio hidden" id="apoio-exemplo"><span class="exemplo-ativo">✅ Usando o manual de exemplo da <strong>Aurora Café</strong> <a href="/dados/manual-exemplo-aurora-cafe.md" target="_blank" rel="noopener">ver</a></span> <button type="button" class="link-btn" id="sair-exemplo">usar o meu manual</button></p>
@@ -376,6 +409,7 @@
     $('nome-manual').textContent = temCliente ? '✅ Manual salvo de ' + cliente.nome
       : usarExemplo ? '✅ Manual de exemplo (Aurora Café)'
       : arquivoManual ? '📄 ' + arquivoManual.name + ' (' + mb(arquivoManual.size) + ')' : '';
+    $('drop-manual').classList.toggle('ok', !!$('nome-manual').textContent);
     $('conta-deslogado').classList.toggle('hidden', temCliente);
     $('conta-logado').classList.toggle('hidden', !temCliente);
     if (temCliente) {
@@ -406,7 +440,7 @@
   // Com a conta conectada, o manual é o salvo: clicar na caixa abre a conta para trocá-lo
   $('drop-manual').addEventListener('click', (e) => { if (cliente) { e.preventDefault(); abrirConta('atualizar'); } });
   prepararDrop($('drop-peca'), $('arq-peca'), (f) => {
-    arquivoPeca = f; $('nome-peca').textContent = f.name + ' (' + mb(f.size) + ')';
+    arquivoPeca = f; $('nome-peca').textContent = f.name + ' (' + mb(f.size) + ')'; $('drop-peca').classList.add('ok');
     if (f.type.startsWith('image/')) {
       const pv = $('preview'); pv.innerHTML = '';
       const img = document.createElement('img'); img.className = 'mini'; img.src = URL.createObjectURL(f); img.alt = 'Prévia da peça'; pv.appendChild(img);
@@ -813,7 +847,7 @@
     erro('');
     const btn = $('btn-analisar');
     try {
-      btn.disabled = true; $('spinner').style.display = 'inline-block'; $('btn-play').style.display = 'none'; $('btn-txt').textContent = 'Analisando…';
+      btn.disabled = true; $('spinner').style.display = 'inline-block'; $('btn-play').style.display = 'none'; $('btn-txt').innerHTML = 'Analisando…';
       const manual = await prepararManual();
       if (manual.tipo === 'cliente' && cliente && !(cliente.logos && cliente.logos.length) && cliente.manual && cliente.manual.origem === 'pdf') {
         status('Lendo o manual do cliente (só na primeira vez)…');
@@ -827,7 +861,7 @@
       }
       delete peca.fonte;
       (peca.imagens || []).forEach((im) => { delete im.preview; delete im.w; delete im.h; });
-      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), observacoes: $('sobre-empresa').value.trim() } });
+      const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim(), observacoes: $('sobre-empresa').value.trim() } });
       if (payload.length > LIMITE_PAYLOAD) throw new Error('Os arquivos somados ficaram grandes demais (máx. ~4 MB). Use um manual menor ou cole as regras como texto.');
       status('A IA está lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
       $('resultado').innerHTML = '<p class="r-vazio">Analisando a peça…</p>';
@@ -842,7 +876,7 @@
       erro(e.message); status('');
       if ($('resultado').textContent.trim() === 'Analisando a peça…') mostrarExemplo();
     } finally {
-      btn.disabled = false; $('spinner').style.display = 'none'; $('btn-play').style.display = ''; $('btn-txt').innerHTML = 'Analisar<br>peça';
+      btn.disabled = false; $('spinner').style.display = 'none'; $('btn-play').style.display = ''; $('btn-txt').innerHTML = 'Gerar análise<br>e relatório';
     }
   });
 
