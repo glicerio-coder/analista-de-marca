@@ -127,6 +127,26 @@
   .prob .c { margin-top: 3px; }
   .prob .regra { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
   .r-nota { font-size: 12.5px; color: var(--muted); margin: 4px 2px 0; }
+  /* Peça ao lado do relatório + versão compacta */
+  .r-grid { display: grid; grid-template-columns: minmax(240px, 32%) 1fr; gap: 14px; align-items: start; }
+  .r-grid.sem-peca { grid-template-columns: 1fr; }
+  .r-peca { position: sticky; top: 16px; border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; }
+  .r-peca img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 6px; }
+  .r-peca .quadros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .r-peca .quadros img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .r-peca .meta { margin-top: 8px; font-size: 12px; overflow-wrap: anywhere; }
+  .r-grid .r-card { padding: 16px 20px; margin-bottom: 12px; }
+  .r-grid .r-topo { grid-template-columns: 96px 1fr; gap: 18px; }
+  .r-grid .score { width: 96px; height: 96px; }
+  .r-grid .score-inner { width: 76px; height: 76px; }
+  .r-grid .score-num { font-size: 28px; }
+  .r-grid .r-topo p { font-size: 15px; line-height: 1.45; margin: 6px 0 3px; }
+  .r-grid .r-tit { margin-bottom: 8px; }
+  .r-grid .crits { gap: 8px 28px; }
+  .r-grid .crit { font-size: 13.5px; gap: 3px 8px; }
+  .r-grid .prob { padding: 7px 12px; margin-bottom: 8px; font-size: 13.5px; }
+  .r-grid .prob:last-child { margin-bottom: 0; }
+  .r-grid .prob .regra { font-size: 12px; }
 
   /* Sobre / Planos / rodapé */
   .bloco { padding: 34px 0 6px; scroll-margin-top: 16px; }
@@ -191,6 +211,11 @@
     #relatorio > h2, .r-vazio { margin-left: 0; }
     .r-topo { grid-template-columns: 1fr; justify-items: start; }
     .crits { grid-template-columns: 1fr; }
+    .r-grid { grid-template-columns: 1fr; }
+    .r-peca { position: static; }
+    .r-grid .r-topo { grid-template-columns: 1fr; gap: 10px; }
+    .r-peca img { max-height: 300px; width: auto; max-width: 100%; margin: 0 auto; }
+    .r-peca .quadros img { width: 100%; }
     .cli-grid { grid-template-columns: 1fr; }
     footer { flex-direction: column; align-items: flex-start; }
   }
@@ -733,6 +758,24 @@
     }
   }
 
+  // ---------- Prévia da peça para mostrar ao lado do relatório ----------
+  // Guarda as imagens antes de o payload ser enxugado (as prévias não vão para o servidor).
+  async function previaDaPeca(peca, arquivo) {
+    const p = { nome: arquivo ? arquivo.name : '', imagens: [], tipo: peca.tipo };
+    try {
+      if (peca.tipo === 'imagem') p.imagens = [URL.createObjectURL(arquivo)];
+      else if (peca.tipo === 'video') p.imagens = peca.imagens.map((im) => im.preview);
+      else if (peca.tipo === 'pdf') {
+        const pdfjs = await carregarPdfjs();
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise;
+        const c = await renderizarPagina(pdf, 1, 1100);
+        p.imagens = [c.toDataURL('image/jpeg', 0.8)];
+        pdf.destroy();
+      }
+    } catch (_) { /* sem prévia, o relatório aparece mesmo assim */ }
+    return p;
+  }
+
   // ---------- Análise ----------
   $('btn-analisar').addEventListener('click', async () => {
     erro('');
@@ -745,6 +788,7 @@
         await garantirLogoOficial();
       }
       const peca = await prepararPeca();
+      const previa = await previaDaPeca(peca, arquivoPeca);
       if (peca.tipo === 'imagem' && peca.fonte) {
         status('Localizando o logo na peça para ampliar…');
         peca.recorteLogo = await recortarLogo(peca, manual.tipo === 'cliente' ? manual.cliente : '');
@@ -759,7 +803,7 @@
       let dados;
       try { dados = await resp.json(); } catch (_) { throw new Error(resp.status === 413 ? 'Arquivos grandes demais para enviar.' : 'O servidor não respondeu corretamente (código ' + resp.status + ').'); }
       if (!resp.ok) throw new Error(dados.erro || 'Erro na análise.');
-      renderizar(dados.relatorio, dados.modelo);
+      renderizar(dados.relatorio, dados.modelo, previa);
       status('');
     } catch (e) {
       erro(e.message); status('');
@@ -775,12 +819,27 @@
   const corGrav = { 'alta': 'var(--bad)', 'média': 'var(--warn)', 'baixa': '#7F99B0' };
   function corNota(n10) { return n10 >= 8.5 ? 'var(--ok)' : n10 >= 6.5 ? 'var(--warn)' : 'var(--bad)'; }
 
-  function renderizar(r, modelo) {
+  function htmlPrevia(pv) {
+    if (!pv || !pv.imagens || !pv.imagens.length) return '';
+    const [primeira, ...resto] = pv.imagens;
+    const rotulo = pv.tipo === 'video' ? 'Quadros do vídeo analisados' : pv.tipo === 'pdf' ? 'PDF · página 1' : 'Peça analisada';
+    return `<aside class="r-peca">
+      <img src="${esc(primeira)}" alt="Peça analisada">
+      ${resto.length ? `<div class="quadros">${resto.map((src) => `<img src="${esc(src)}" alt="Quadro do vídeo">`).join('')}</div>` : ''}
+      <div class="meta">${rotulo}${pv.nome ? ' · ' + esc(pv.nome) : ''}</div>
+    </aside>`;
+  }
+
+  function renderizar(r, modelo, previa) {
+    const lateral = htmlPrevia(previa);
     const nota = Math.max(0, Math.min(100, Number(r.nota_geral) || 0));
     const ordem = { 'alta': 0, 'média': 1, 'baixa': 2 };
     const problemas = (r.problemas || []).slice().sort((a, b) => (ordem[a.gravidade] ?? 3) - (ordem[b.gravidade] ?? 3)).slice(0, 5);
     const meta = [r.marca_identificada, r.tipo_de_peca].filter(Boolean).map(esc).join(' · ');
     const html = `
+      <div class="r-grid${lateral ? '' : ' sem-peca'}">
+      ${lateral}
+      <div>
       <div class="r-card">
         <div class="r-topo">
           <div class="score" style="--p:${nota};--c:${corNota(nota / 10)}"><div class="score-inner"><div><div class="score-num">${nota}</div><div class="score-lbl">de 100</div></div></div></div>
@@ -816,6 +875,8 @@
           </div>`).join('') : '<p style="margin:0">Nada a corrigir. A peça está dentro da marca. 🎉</p>'}
       </div>
       <p class="r-nota">${r.limitacoes ? esc(r.limitacoes) + ' ' : ''}Análise gerada por IA (${esc(modelo)}).</p>
+      </div>
+      </div>
     `;
     $('resultado').innerHTML = html;
     $('relatorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
