@@ -112,6 +112,8 @@
   .pm-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pm-campo { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
   .pm-campo:focus-within { border-color: var(--azul); border-style: solid; }
+  .pm-campo.do-manual { border: 1.5px solid #9BD62A; background: #FAFFF0; }
+  .pm-campo.do-manual .rot::after { content: 'veio do manual'; margin-left: 8px; font: 600 10px 'Inter', sans-serif; text-transform: none; color: #3E6B00; background: #E6F8C6; padding: 1px 7px; border-radius: 99px; vertical-align: 1px; }
   .pm-campo .rot { font-size: 11px; }
   .pm-campo textarea { border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
   .pm-campo textarea:focus { outline: none; }
@@ -345,7 +347,7 @@
       </div>
       <div class="etapa plataforma" id="plataforma">
         <p class="etapa-tit"><b>05</b><span>Plataforma de marca</span><span class="opc">opcional</span><span class="pm-conta" id="pm-conta"></span></p>
-        <p class="pm-intro">O preenchimento é opcional. Responda só o que já tiver definido: isso deixa a análise mais precisa.</p>
+        <p class="pm-intro">O preenchimento é opcional. Responda só o que já tiver definido: isso deixa a análise mais precisa. Se o seu manual trouxer essas informações, preenchemos sozinhos ao ler o PDF.</p>
         <div class="pm-grade">
           <label class="caixa pm-campo"><span class="rot">Propósito</span><textarea id="pm-proposito" data-pm="proposito" rows="2" placeholder="Por que a marca existe, além de vender?"></textarea></label>
           <label class="caixa pm-campo"><span class="rot">Missão</span><textarea id="pm-missao" data-pm="missao" rows="2" placeholder="O que a marca faz, para quem e como."></textarea></label>
@@ -500,7 +502,11 @@
     ['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('over'); }));
     zona.addEventListener('drop', (e) => e.dataTransfer.files[0] && aoEscolher(e.dataTransfer.files[0]));
   }
-  prepararDrop($('drop-manual'), $('arq-manual'), (f) => { arquivoManual = f; usarExemplo = false; atualizarFonteManual(); });
+  prepararDrop($('drop-manual'), $('arq-manual'), (f) => {
+    arquivoManual = f; usarExemplo = false; atualizarFonteManual();
+    // Já começa a ler o manual (e a preencher a plataforma de marca) enquanto a pessoa segue o formulário
+    if (f.type === 'application/pdf' && f.size <= 100 * 1048576) regrasDoManual(f).catch((e) => status('Não foi possível ler o manual agora: ' + e.message));
+  });
   // Com a conta conectada, o manual é o salvo: clicar na caixa abre a conta para trocá-lo
   $('drop-manual').addEventListener('click', (e) => { if (cliente) { e.preventDefault(); abrirConta('atualizar'); } });
   prepararDrop($('drop-peca'), $('arq-peca'), (f) => {
@@ -588,23 +594,29 @@
     if (!arquivoManual) throw new Error('Anexe o manual de marca em PDF.');
     if (arquivoManual.type !== 'application/pdf') throw new Error('O manual precisa ser um arquivo PDF.');
     if (arquivoManual.size > 100 * 1048576) throw new Error('O PDF do manual passa de 100 MB. Comprima o arquivo (ex.: ilovepdf.com) ou envie só as páginas principais.');
-    if (arquivoManual.size <= 3 * 1048576) return { tipo: 'pdf', data: await lerBase64(arquivoManual) };
-    return { tipo: 'texto', texto: await regrasDoManualGrande(arquivoManual) };
+    return { tipo: 'texto', texto: await regrasDoManual(arquivoManual) };
   }
 
-  // Manual de 3 a 100 MB sem cadastro: o PDF vai direto para o armazenamento, a IA lê uma vez
-  // e devolve as regras em texto. O arquivo é apagado logo depois. As regras ficam só nesta aba,
-  // para as próximas análises com o mesmo manual não precisarem ler de novo.
-  const regrasPorArquivo = new Map();
+  // Manual em PDF sem cadastro (até 100 MB): o PDF vai direto para o armazenamento, a IA lê uma vez,
+  // devolve as regras em texto e a plataforma de marca que estiver no manual. O arquivo é apagado logo
+  // depois. A leitura começa assim que a pessoa escolhe o PDF, e o resultado fica só nesta aba.
+  const leiturasPorArquivo = new Map();
   function novoUuid() {
     if (crypto.randomUUID) return crypto.randomUUID();
     const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
     const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
     return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   }
-  async function regrasDoManualGrande(arquivo) {
+  function regrasDoManual(arquivo) {
     const chave = [arquivo.name, arquivo.size, arquivo.lastModified].join('|');
-    if (regrasPorArquivo.has(chave)) return regrasPorArquivo.get(chave);
+    if (!leiturasPorArquivo.has(chave)) {
+      const leitura = lerManualNaIA(arquivo);
+      leitura.catch(() => leiturasPorArquivo.delete(chave)); // se falhar, tenta de novo na próxima vez
+      leiturasPorArquivo.set(chave, leitura);
+    }
+    return leiturasPorArquivo.get(chave);
+  }
+  async function lerManualNaIA(arquivo) {
     const { upload } = await import('/assets/blob-upload.js');
     const caminho = 'anonimos/' + novoUuid() + '/manual.pdf';
     status('Enviando o manual… 0%');
@@ -619,9 +631,10 @@
     } catch (e) {
       throw new Error('Não foi possível enviar o manual (' + e.message.replace(/^Vercel Blob:\s*/, '') + '). Tente de novo.');
     }
-    status('A IA está lendo o manual inteiro. Com manuais grandes isso leva de 1 a 3 minutos…');
-    const { regras } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
-    regrasPorArquivo.set(chave, regras);
+    status('A IA está lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
+    const { regras, plataforma } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    const n = preencherPlataforma(plataforma, true);
+    status('Manual lido.' + (n ? ' Preenchemos ' + n + (n > 1 ? ' campos' : ' campo') + ' da plataforma de marca (etapa 05) com o que estava no manual: confira.' : ''));
     return regras;
   }
 
@@ -841,7 +854,7 @@
       const corpo = { acao: cliModo, nome, senha };
       const semManual = cliModo === 'cadastrar' && !cliArquivo && !$('cli-texto').value.trim(); // no cadastro o manual é opcional
       if ((cliModo === 'cadastrar' && !semManual) || cliModo === 'atualizar') cliConferirManual();
-      if (cliModo === 'cadastrar') corpo.marca = dadosDaMarca();
+      if (cliModo === 'cadastrar') { corpo.marca = dadosDaMarca(); corpo.plataforma = dadosPlataforma(); }
       btn.disabled = true; btn.textContent = cliModo === 'entrar' ? 'Entrando…' : 'Salvando…';
       if (cliModo === 'cadastrar') await chamarClientes({ acao: 'verificar', nome, senha });
       if ((cliModo === 'cadastrar' && !semManual) || cliModo === 'atualizar') {
@@ -853,6 +866,11 @@
       const dados = await chamarClientes(corpo);
       cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
       if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
+      // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
+      const doManual = dados.cliente.plataformaDoManual || {};
+      preencherPlataforma(doManual, true);
+      preencherPlataforma(dados.cliente.plataforma || {}, false);
+      if (Object.keys(dadosPlataforma()).length) salvarPlataforma(); // leva para a conta o que já estava digitado
       if (cliModo === 'cadastrar') ['segmento', 'publico', 'personalidade', 'concorrentes', 'site', 'email'].forEach((c) => { $('cm-' + c).value = ''; });
       guardar('am-cliente', cliente.nome);
       const pdfLocal = (corpo.manual && corpo.manual.tipo === 'pdf-enviado') ? cliArquivo : null;
@@ -916,8 +934,33 @@
     const salvo = JSON.parse(localStorage.getItem('am-plataforma') || '{}');
     camposPm.forEach((el) => { if (salvo[el.dataset.pm]) el.value = salvo[el.dataset.pm]; });
   } catch (_) { /* ignora */ }
-  camposPm.forEach((el) => el.addEventListener('input', () => { guardar('am-plataforma', JSON.stringify(dadosPlataforma())); atualizarContaPm(); }));
-  $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; }); guardar('am-plataforma', '{}'); atualizarContaPm(); });
+  // Na conta (se a pessoa entrou), a plataforma é salva alguns segundos depois da última edição
+  let pmTimer = null;
+  function salvarPlataforma() {
+    guardar('am-plataforma', JSON.stringify(dadosPlataforma()));
+    atualizarContaPm();
+    if (!cliente) return;
+    clearTimeout(pmTimer);
+    pmTimer = setTimeout(() => {
+      chamarClientes({ acao: 'plataforma', nome: cliente.nome, senha: cliente.senha, plataforma: dadosPlataforma() })
+        .then(() => { cliente.plataforma = dadosPlataforma(); })
+        .catch((e) => console.warn('Plataforma não salva na conta:', e));
+    }, 1500);
+  }
+  // Preenche só os campos vazios (nunca apaga o que a pessoa digitou). Devolve quantos preencheu.
+  function preencherPlataforma(dados, doManual) {
+    let n = 0;
+    camposPm.forEach((el) => {
+      const v = dados && dados[el.dataset.pm];
+      if (!v || el.value.trim()) return;
+      el.value = v; n++;
+      if (doManual) el.closest('.pm-campo').classList.add('do-manual');
+    });
+    if (n) salvarPlataforma();
+    return n;
+  }
+  camposPm.forEach((el) => el.addEventListener('input', () => { el.closest('.pm-campo').classList.remove('do-manual'); salvarPlataforma(); }));
+  $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual'); }); salvarPlataforma(); });
   atualizarContaPm();
 
   // ---------- Prévia da peça para mostrar ao lado do relatório ----------
