@@ -315,7 +315,7 @@
           <button class="caixa btn-analisar" id="btn-analisar">
             <svg class="play" id="btn-play" viewBox="0 0 58 64" aria-hidden="true"><path d="M8 6.5C8 2.9 12 .7 15 2.6l38 24.4c2.8 1.8 2.8 5.9 0 7.7L15 59.4C12 61.3 8 59.1 8 55.5z" fill="currentColor"/></svg>
             <span class="spinner" id="spinner"></span>
-            <span id="btn-txt">Gerar análise<br>e relatório</span>
+            <span id="btn-txt">Analisar e<br>gerar relatório</span>
           </button>
         </div>
       </div>
@@ -910,7 +910,7 @@
       erro(e.message); status('');
       if ($('resultado').textContent.trim() === 'Analisando a peça…') mostrarExemplo();
     } finally {
-      btn.disabled = false; $('spinner').style.display = 'none'; $('btn-play').style.display = ''; $('btn-txt').innerHTML = 'Gerar análise<br>e relatório';
+      btn.disabled = false; $('spinner').style.display = 'none'; $('btn-play').style.display = ''; $('btn-txt').innerHTML = 'Analisar e<br>gerar relatório';
     }
   });
 
