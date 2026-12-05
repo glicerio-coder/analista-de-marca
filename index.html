@@ -161,6 +161,7 @@
   .crits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; }
   .crit { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 10px; align-items: center; font-size: 14px; }
   .crit b { font-weight: 600; }
+  .crit .obs { grid-column: 1 / -1; margin: 2px 0 6px; font-size: 12.5px; line-height: 1.35; color: #5A6478; }
   .crit .n { font-family: 'Montserrat', sans-serif; font-weight: 700; min-width: 40px; text-align: right; }
   .bar { grid-column: 1 / -1; height: 4px; background: var(--track); border-radius: 99px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 99px; }
@@ -1114,11 +1115,12 @@
         ${(r.criterios || []).map((c) => {
           const [bg, fg] = corStatus[c.status] || corStatus['não avaliável'];
           const na = c.status === 'não avaliável';
-          return `<div class="crit" title="${esc(c.observacao || '')}">
+          return `<div class="crit">
             <b>${esc(c.nome)}</b>
             <span class="pill" style="background:${bg};color:${fg}">${esc(c.status)}</span>
             <span class="n">${na ? '—' : esc(c.nota) + '<small style="font-size:12px;color:var(--muted)">/10</small>'}</span>
             <div class="bar"><i style="width:${na ? 0 : (Number(c.nota) || 0) * 10}%;background:${corNota(c.nota)}"></i></div>
+            ${c.observacao ? `<p class="obs">${esc(c.observacao)}</p>` : ''}
           </div>`;
         }).join('')}
         </div>
@@ -1146,13 +1148,13 @@
     resumo: 'A peça ignora a identidade da OHMEA: logo redesenhado em fonte pop, paleta neon, efeitos e tom exagerado. Só a diversidade da modelo se alinha ao manual.',
     marca_identificada: 'OHMEA', tipo_de_peca: 'Post de feed (imagem quadrada)',
     criterios: [
-      { nome: 'Logotipo', nota: 0, status: 'não conforme' },
-      { nome: 'Cores', nota: 0, status: 'não conforme' },
-      { nome: 'Tipografia', nota: 1, status: 'não conforme' },
-      { nome: 'Layout e composição', nota: 2, status: 'não conforme' },
-      { nome: 'Imagem e fotografia', nota: 3, status: 'não conforme' },
-      { nome: 'Tom de voz e texto', nota: 2, status: 'não conforme' },
-      { nome: 'Requisitos do canal/formato', nota: 5, status: 'parcial' }
+      { nome: 'Logotipo', nota: 0, status: 'não conforme', observacao: 'Redigitado em outra fonte; falta a ondulação do O do logo oficial.' },
+      { nome: 'Cores', nota: 0, status: 'não conforme', observacao: 'Paleta neon; o manual pede o Marrom Ohmea como base.' },
+      { nome: 'Tipografia', nota: 1, status: 'não conforme', observacao: 'Fonte pop decorativa, fora da família tipográfica do manual.' },
+      { nome: 'Layout e composição', nota: 2, status: 'não conforme', observacao: 'Efeitos e elementos demais; o logo fica sem área de proteção.' },
+      { nome: 'Imagem e fotografia', nota: 3, status: 'não conforme', observacao: 'Diversidade confere, mas o tratamento saturado foge do estilo.' },
+      { nome: 'Tom de voz e texto', nota: 2, status: 'não conforme', observacao: 'Tom exagerado, distante da voz definida no manual.' },
+      { nome: 'Requisitos do canal/formato', nota: 5, status: 'parcial', observacao: 'Formato de feed correto, mas a leitura fica difícil no celular.' }
     ],
     problemas: [
       { gravidade: 'alta', descricao: 'Logotipo no canto superior esquerdo foi digitado em outra fonte: O é elipse simples, sem a ondulação no topo, e M, E e A diferem.', como_corrigir: 'Substituir pelo arquivo oficial do logo branco, com o O de reentrância característica, sobre o fundo Marrom Ohmea.', regra_do_manual: 'Não reconstruir o logo com outra fonte; usar apenas arquivos oficiais.' },

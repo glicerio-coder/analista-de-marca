@@ -36,7 +36,7 @@ const FERRAMENTA_RELATORIO = {
             peso: { type: 'integer' },
             nota: { type: 'integer', minimum: 0, maximum: 10 },
             status: { type: 'string', enum: ['conforme', 'parcial', 'não conforme', 'não avaliável'] },
-            observacao: { type: 'string', description: 'Uma frase curta (no máximo 15 palavras).' }
+            observacao: { type: 'string', description: 'O porquê do status, em no máximo 12 palavras, direto e específico, comparando a peça com o que o manual define (nomes de fontes, cores, regras). Ex.: "Usa outra fonte; o manual pede FinalSix." / "Formas do símbolo não conferem com o logo oficial." / "Azul fora da paleta; o manual pede #0057B8." Se conforme, diga em poucas palavras o que confere.' }
           },
           required: ['nome', 'peso', 'nota', 'status', 'observacao']
         }
@@ -167,6 +167,7 @@ module.exports = async function handler(req, res) {
         (temLogosOficiais
           ? 'Antes de tudo, compare o logotipo da peça com as imagens oficiais do logo, letra por letra; se o desenho for diferente (outra fonte, sem os recortes ou detalhes característicos), o logotipo está errado. '
           : 'Confira com atenção o desenho do logotipo, não apenas o nome e a cor. ') +
+        'Em cada critério, a observacao explica em uma linha curta por que a peça está ou não conforme, citando o que o manual pede (ex.: "Usa outra fonte; o manual pede FinalSix"). ' +
         'O relatório deve ser enxuto: frases curtas, no máximo 5 problemas (os mais importantes), sem repetir a mesma informação em critérios e problemas. ' +
         'Ao terminar, chame a ferramenta registrar_analise uma única vez com o relatório completo. Não escreva o relatório em texto: ele deve ir somente na ferramenta.'
     });
