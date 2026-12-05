@@ -667,7 +667,8 @@
       throw new Error('Não foi possível enviar o manual (' + e.message.replace(/^Vercel Blob:\s*/, '') + '). Tente de novo.');
     }
     status('Lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
-    const { regras, plataforma } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    const { regras, plataforma, cores } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    if (cores && cores.principal) aplicarCores(cores); // o visual ganha as cores da marca, mesmo sem cadastro
     const n = preencherPlataforma(plataforma, true);
     status('Manual lido.' + (n ? ' Preenchemos ' + n + (n > 1 ? ' campos' : ' campo') + ' da plataforma de marca (etapa 05) com o que estava no manual: confira.' : ''));
     return regras;
