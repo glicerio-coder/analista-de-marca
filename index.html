@@ -97,14 +97,15 @@
   /* Etapa 03 (peça) em destaque: é a ação principal */
   .etapa-3 .etapa-tit b { background: var(--lima); color: var(--ink); }
   .selo-principal { font-style: normal; font: 700 10.5px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: var(--lima); padding: 3px 9px; border-radius: 99px; }
-  .etapa-3 .campo-up { border: 2px solid var(--roxo); background: linear-gradient(180deg, #F4F2FF 0%, #FFFFFF 100%); box-shadow: 0 8px 24px rgba(93, 90, 230, .18); }
+  .etapa-3 .campo-up { border: 2px dashed var(--roxo); background: linear-gradient(180deg, #F4F2FF 0%, #FFFFFF 100%); box-shadow: 0 8px 24px rgba(93, 90, 230, .18); }
   .etapa-3 .campo-up:hover, .etapa-3 .campo-up.over { background: #ECE9FF; }
   .etapa-3 .campo-up .rot { font-size: 13px; color: var(--roxo); }
   .etapa-3 .icone-up { width: 52px; height: 52px; color: var(--roxo); }
-  .etapa-3 .campo-up.ok { border-color: var(--roxo); }
+  .etapa-3 .campo-up.ok { border-color: var(--roxo); border-style: dashed; }
   .arq-nome { font-size: 11.5px; color: var(--roxo); font-weight: 500; overflow-wrap: anywhere; }
   .arq-nome:empty { display: none; }
   .btn-analisar { flex: 1; min-height: 190px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; cursor: pointer; padding: 20px 18px; color: var(--ink); font: 500 clamp(14px, 1.3vw, 18px)/1.25 'Montserrat', sans-serif; text-transform: uppercase; text-align: left; transition: background .15s, border-color .15s, transform .1s; }
+  .btn-analisar { border: 1.5px solid #CBD6E8; box-shadow: inset 0 1px 2px rgba(20,40,90,.05); }
   .btn-analisar:hover { background: #F7FBFF; border-color: var(--azul); }
   .btn-analisar:active { transform: scale(.98); }
   .btn-analisar:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
