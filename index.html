@@ -278,7 +278,6 @@
           <button class="btn-analisar" id="btn-analisar"><span id="btn-txt">Analisar<br>peça</span><span class="spinner" id="spinner"></span><span class="play" id="btn-play"></span></button>
         </div>
       </div>
-      <p class="apoio" id="apoio-manual">Sem o manual em mãos? <button type="button" class="link-btn" id="usar-exemplo">Teste com o manual de exemplo (Aurora Café)</button> · <a href="/exemplos/" target="_blank" rel="noopener">peças de teste</a>. Manual com mais de 3 MB? <button type="button" class="link-btn" id="apoio-cadastro">Cadastre-se</button> e salve até 100 MB.</p>
       <p class="apoio hidden" id="apoio-exemplo"><span class="exemplo-ativo">✅ Usando o manual de exemplo da <strong>Aurora Café</strong> <a href="/dados/manual-exemplo-aurora-cafe.md" target="_blank" rel="noopener">ver</a></span> <button type="button" class="link-btn" id="sair-exemplo">usar o meu manual</button></p>
       <p class="apoio hidden" id="apoio-cliente"><span class="exemplo-ativo">✅ Usando o manual salvo de <strong id="apoio-cliente-nome"></strong></span> <button type="button" class="link-btn" id="apoio-trocar">atualizar manual</button></p>
       <p class="status" id="status" aria-live="polite"></p>
@@ -374,7 +373,6 @@
     const temCliente = !!cliente;
     $('apoio-cliente').classList.toggle('hidden', !temCliente);
     $('apoio-exemplo').classList.toggle('hidden', temCliente || !usarExemplo);
-    $('apoio-manual').classList.toggle('hidden', temCliente || usarExemplo);
     $('nome-manual').textContent = temCliente ? '✅ Manual salvo de ' + cliente.nome
       : usarExemplo ? '✅ Manual de exemplo (Aurora Café)'
       : arquivoManual ? '📄 ' + arquivoManual.name + ' (' + mb(arquivoManual.size) + ')' : '';
@@ -386,7 +384,6 @@
       if (!$('empresa').value.trim()) $('empresa').value = cliente.nome;
     }
   }
-  $('usar-exemplo').addEventListener('click', () => { usarExemplo = true; if (!$('empresa').value.trim()) $('empresa').value = 'Aurora Café'; atualizarFonteManual(); });
   $('sair-exemplo').addEventListener('click', () => { usarExemplo = false; if ($('empresa').value === 'Aurora Café') $('empresa').value = ''; atualizarFonteManual(); });
 
   // Janela de Entrar / Cadastre-se
@@ -394,7 +391,6 @@
   function abrirConta(modo) { if (!cliente) cliModoNovo(modo); else cliModoNovo(modo === 'atualizar' ? 'atualizar' : 'entrar'); if (!dlg.open) dlg.showModal(); }
   $('abrir-entrar').addEventListener('click', () => abrirConta('entrar'));
   $('abrir-cadastro').addEventListener('click', () => abrirConta('cadastrar'));
-  $('apoio-cadastro').addEventListener('click', () => abrirConta('cadastrar'));
   $('abrir-conta').addEventListener('click', () => abrirConta('entrar'));
   $('apoio-trocar').addEventListener('click', () => abrirConta('atualizar'));
   $('dlg-fechar').addEventListener('click', () => dlg.close());
@@ -490,7 +486,7 @@
   async function prepararManual() {
     if (cliente) return { tipo: 'cliente', cliente: cliente.nome, senha: cliente.senha };
     if (usarExemplo) return { tipo: 'exemplo' };
-    if (!arquivoManual) throw new Error('Anexe o manual de marca em PDF (ou teste com o manual de exemplo).');
+    if (!arquivoManual) throw new Error('Anexe o manual de marca em PDF.');
     if (arquivoManual.type !== 'application/pdf') throw new Error('O manual precisa ser um arquivo PDF.');
     if (arquivoManual.size > 3 * 1048576) throw new Error('O PDF do manual passa de 3 MB. Cadastre-se para salvar manuais de até 100 MB, ou envie só as páginas principais.');
     return { tipo: 'pdf', data: await lerBase64(arquivoManual) };
