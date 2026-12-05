@@ -117,6 +117,12 @@
   .pm-campo .rot { font-size: 11px; }
   .pm-campo textarea { border: 0; resize: vertical; font: inherit; font-size: 13.5px; line-height: 1.4; padding: 2px 0; background: none; color: var(--ink); min-height: 52px; }
   .pm-campo textarea:focus { outline: none; }
+  .pm-campo { position: relative; }
+  .pm-salvar { position: absolute; right: 26px; bottom: 8px; display: none; align-items: center; gap: 4px; border: 0; border-radius: 99px; padding: 4px 11px; font: 600 11.5px 'Inter', sans-serif; cursor: pointer; background: var(--azul); color: #fff; box-shadow: 0 2px 8px rgba(30,60,140,.18); }
+  .pm-salvar:hover { filter: brightness(1.08); }
+  .pm-campo.editando .pm-salvar, .pm-campo.salvo .pm-salvar { display: inline-flex; }
+  .pm-campo.editando textarea { padding-bottom: 26px; }
+  .pm-campo.salvo .pm-salvar { background: #E6F8C6; color: #3E6B00; box-shadow: none; cursor: default; }
   .pm-acoes { margin: 0; font-size: 13px; text-align: right; }
   @media (max-width: 900px) { .pm-grade { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 720px) { .pm-grade { grid-template-columns: 1fr; } }
@@ -959,7 +965,42 @@
     if (n) salvarPlataforma();
     return n;
   }
-  camposPm.forEach((el) => el.addEventListener('input', () => { el.closest('.pm-campo').classList.remove('do-manual'); salvarPlataforma(); }));
+  // Ao digitar, aparece um botão "Salvar" pequeno no próprio campo. O rascunho fica no navegador;
+  // o clique salva na hora (e na conta, se a pessoa entrou) e mostra "Salvo ✓".
+  function salvarAgora() {
+    guardar('am-plataforma', JSON.stringify(dadosPlataforma()));
+    atualizarContaPm();
+    clearTimeout(pmTimer);
+    if (!cliente) return Promise.resolve();
+    return chamarClientes({ acao: 'plataforma', nome: cliente.nome, senha: cliente.senha, plataforma: dadosPlataforma() })
+      .then(() => { cliente.plataforma = dadosPlataforma(); });
+  }
+  camposPm.forEach((el) => {
+    const campo = el.closest('.pm-campo');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pm-salvar'; btn.textContent = 'Salvar';
+    campo.appendChild(btn);
+    let fechar = null;
+    btn.addEventListener('mousedown', (e) => e.preventDefault()); // não tira o foco do campo
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!campo.classList.contains('editando')) return;
+      btn.textContent = 'Salvando…';
+      salvarAgora().then(() => {
+        campo.classList.remove('editando'); campo.classList.add('salvo');
+        btn.textContent = cliente ? 'Salvo na conta ✓' : 'Salvo ✓';
+      }).catch(() => { btn.textContent = 'Tentar de novo'; });
+      clearTimeout(fechar);
+      fechar = setTimeout(() => { if (campo.classList.contains('salvo')) { campo.classList.remove('salvo'); btn.textContent = 'Salvar'; } }, 2200);
+    });
+    el.addEventListener('input', () => {
+      campo.classList.remove('do-manual', 'salvo');
+      campo.classList.add('editando');
+      btn.textContent = 'Salvar';
+      guardar('am-plataforma', JSON.stringify(dadosPlataforma())); // rascunho local, para não perder
+      atualizarContaPm();
+    });
+  });
   $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual'); }); salvarPlataforma(); });
   atualizarContaPm();
 
