@@ -125,6 +125,11 @@ module.exports = async function handler(req, res) {
     }
     if (contexto && contexto.empresa) infoPeca += ` Empresa informada pelo usuário: ${String(contexto.empresa).slice(0, 120)}.`;
     if (contexto && contexto.segmento) infoPeca += ` Segmento de mercado: ${String(contexto.segmento).slice(0, 120)}.`;
+    const marca = (contexto && contexto.marca) || {};
+    const rotulosMarca = { publico: 'Público-alvo', site: 'Site ou Instagram', personalidade: 'Personalidade da marca (segundo o cliente)', concorrentes: 'Principais concorrentes' };
+    for (const [campo, rotulo] of Object.entries(rotulosMarca)) {
+      if (marca[campo]) infoPeca += ` ${rotulo}: ${String(marca[campo]).slice(0, 300)}.`;
+    }
     if (contexto && contexto.canal) infoPeca += ` Canal informado pelo usuário: ${contexto.canal}.`;
     if (contexto && contexto.observacoes) infoPeca += ` Sobre a empresa, segundo o usuário: ${String(contexto.observacoes).slice(0, 1500)}`;
     conteudo.push({ type: 'text', text: infoPeca });

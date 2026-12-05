@@ -6,10 +6,10 @@ const clientes = require('../lib/clientes');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST.' });
-  const { acao, nome, senha, manual, logos, caminho, nomeArquivo } = req.body || {};
+  const { acao, nome, senha, manual, logos, caminho, nomeArquivo, marca } = req.body || {};
   try {
     if (acao === 'cadastrar') {
-      return res.status(201).json({ cliente: await clientes.cadastrar({ nome, senha, manual, logos }) });
+      return res.status(201).json({ cliente: await clientes.cadastrar({ nome, senha, manual, logos, marca }) });
     }
     if (acao === 'verificar') {
       return res.status(200).json(await clientes.verificarDisponivel(nome, senha));
