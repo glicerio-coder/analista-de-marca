@@ -99,6 +99,8 @@
   .selo-principal { font-style: normal; font: 700 10.5px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: var(--lima); padding: 3px 9px; border-radius: 99px; }
   .etapa-3 .campo-up { border: 2px dashed var(--roxo); background: linear-gradient(180deg, #F4F2FF 0%, #FFFFFF 100%); box-shadow: 0 8px 24px rgba(93, 90, 230, .18); }
   .etapa-3 .campo-up:hover, .etapa-3 .campo-up.over { background: #ECE9FF; }
+  body.com-marca .etapa-3 .campo-up { background: linear-gradient(180deg, var(--soft) 0%, #FFFFFF 100%); box-shadow: 0 8px 24px rgba(0, 0, 0, .10); }
+  body.com-marca .etapa-3 .campo-up:hover, body.com-marca .etapa-3 .campo-up.over { background: var(--soft); }
   .etapa-3 .campo-up .rot { font-size: 13px; color: var(--roxo); }
   .etapa-3 .icone-up { width: 52px; height: 52px; color: var(--roxo); }
   .etapa-3 .campo-up.ok { border-color: var(--roxo); border-style: dashed; }
@@ -316,7 +318,7 @@
 
   <section class="analise" id="analisar" aria-labelledby="faixa-tit">
     <div class="faixa">
-      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4v30M9 22l13 14 13-14" fill="none" stroke="#A8F03E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4v30M9 22l13 14 13-14" fill="none" stroke="currentColor" style="color:var(--lima)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div>
         <h2 id="faixa-tit">A sua peça de comunicação está adequada<br class="quebra-desk"> ao seu posicionamento?</h2>
         <p>Preencha os direcionais da sua marca e nós a analisaremos gratuitamente.</p>
@@ -842,7 +844,7 @@
   }
 
   $('cli-cancelar').addEventListener('click', () => cliModoNovo('entrar'));
-  $('cli-sair').addEventListener('click', () => { cliente = null; $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
+  $('cli-sair').addEventListener('click', () => { cliente = null; aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
 
   // Confere o manual do formulário antes de qualquer envio
   function dadosDaMarca() {
@@ -899,6 +901,8 @@
       const dados = await chamarClientes(corpo);
       cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
       if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
+      aplicarCores(dados.cliente.cores);
+      if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
       // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
       const doManual = dados.cliente.plataformaDoManual || {};
       preencherPlataforma(doManual, true);
@@ -981,6 +985,46 @@
     }, 1500);
   }
   // Preenche só os campos vazios (nunca apaga o que a pessoa digitou). Devolve quantos preencheu.
+  // ---------- Cores da marca: com a conta aberta, a faixa e o formulário ganham as cores do manual ----------
+  function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgbHex(c) { return '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
+  function misturar(h, alvo, t) { const a = hexRgb(h), b = hexRgb(alvo); return rgbHex(a.map((v, i) => v + (b[i] - v) * t)); }
+  function luz(h) { const c = hexRgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function contraste(a, b) { const x = luz(a), y = luz(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  const CORES_PADRAO = ['--roxo', '--lima', '--soft'];
+  function aplicarCores(cores) {
+    const raiz = document.documentElement.style;
+    CORES_PADRAO.forEach((v) => raiz.removeProperty(v));
+    document.body.classList.remove('com-marca');
+    const hex = /^#[0-9a-f]{6}$/i;
+    if (!cores || !hex.test(cores.principal || '')) return;
+    // Principal: escurece até o texto branco da faixa ficar legível
+    let principal = cores.principal;
+    for (let i = 0; i < 8 && contraste(principal, '#FFFFFF') < 4.5; i++) principal = misturar(principal, '#000000', 0.15);
+    // Destaque: a secundária, clareada se precisar aparecer sobre a principal
+    let destaque = hex.test(cores.secundaria || '') ? cores.secundaria : '#FFFFFF';
+    for (let i = 0; i < 8 && contraste(destaque, principal) < 3; i++) destaque = misturar(destaque, '#FFFFFF', 0.25);
+    raiz.setProperty('--roxo', principal);
+    raiz.setProperty('--lima', destaque);
+    raiz.setProperty('--soft', misturar(cores.principal, '#FFFFFF', 0.93));
+    document.body.classList.add('com-marca');
+  }
+  // Contas antigas: busca a plataforma e as cores no manual já salvo (uma vez; leva alguns segundos)
+  async function completarMarca() {
+    if (!cliente) return;
+    const quem = cliente;
+    status('Buscando no manual as cores e a plataforma de ' + quem.nome + '…');
+    try {
+      const r = await chamarClientes({ acao: 'completar-marca', nome: quem.nome, senha: quem.senha });
+      if (cliente !== quem) return;
+      aplicarCores(r.cores);
+      const n = preencherPlataforma(r.plataformaDoManual || {}, true);
+      status(n ? n + ' campo(s) da plataforma de marca vieram do manual. Confira na etapa 05.' : '');
+    } catch (e) {
+      console.warn('Não foi possível completar a marca:', e);
+      status('');
+    }
+  }
   function preencherPlataforma(dados, doManual) {
     let n = 0;
     camposPm.forEach((el) => {
