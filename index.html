@@ -680,7 +680,8 @@
       throw new Error('Não foi possível enviar o manual (' + e.message.replace(/^Vercel Blob:\s*/, '') + '). Tente de novo.');
     }
     status('Lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
-    const { regras, plataforma, cores } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    const { regras, plataforma, cores, segmento } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    if (segmento && !$('segmento').value.trim()) $('segmento').value = segmento;
     ultimaLeitura = { regras, plataforma, cores, arquivo };
     guardarLeituraNaConta();
     if (cores && cores.principal) aplicarCores(cores); // o visual ganha as cores da marca, mesmo sem cadastro
@@ -1098,6 +1099,8 @@
   $('pm-limpar').addEventListener('click', () => { camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual'); }); salvarPlataforma(); ajustarCamposPm(); });
   atualizarContaPm();
   ajustarCamposPm();
+  // Segmento começa em branco (o navegador às vezes restaura o último valor); só o manual ou a conta preenchem
+  $('segmento').value = '';
 
   // ---------- Prévia da peça para mostrar ao lado do relatório ----------
   // Guarda as imagens antes de o payload ser enxugado (as prévias não vão para o servidor).
