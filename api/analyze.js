@@ -192,20 +192,20 @@ module.exports = async function handler(req, res) {
 
     const dados = await resposta.json();
     if (!resposta.ok) {
-      const msg = (dados && dados.error && dados.error.message) || 'Erro ao chamar a IA.';
+      const msg = (dados && dados.error && dados.error.message) || 'Erro ao chamar o analisador.';
       return res.status(502).json({ erro: msg });
     }
 
     if (dados.stop_reason === 'refusal') {
-      return res.status(502).json({ erro: 'A IA recusou analisar este conteúdo. Tente com outra peça.' });
+      return res.status(502).json({ erro: 'O analisador recusou este conteúdo. Tente com outra peça.' });
     }
     if (dados.stop_reason === 'max_tokens') {
-      return res.status(502).json({ erro: 'A resposta da IA ficou longa demais e foi cortada. Tente novamente.' });
+      return res.status(502).json({ erro: 'A resposta ficou longa demais e foi cortada. Tente novamente.' });
     }
 
     const bloco = (dados.content || []).find((b) => b.type === 'tool_use' && b.name === 'registrar_analise');
     if (!bloco) {
-      return res.status(502).json({ erro: 'A IA não retornou o relatório no formato esperado. Tente novamente.' });
+      return res.status(502).json({ erro: 'O relatório não veio no formato esperado. Tente novamente.' });
     }
     return res.status(200).json({ relatorio: bloco.input, modelo: MODELO });
   } catch (e) {

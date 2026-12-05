@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analista de Marca — seu analista de branding e design a um clique</title>
-<meta name="description" content="Analista de Marca verifica, com inteligência artificial, se a sua peça de comunicação está adequada ao manual e ao posicionamento da sua marca.">
+<meta name="description" content="Analista de Marca verifica se a sua peça de comunicação está adequada ao manual e ao posicionamento da sua marca.">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#5B5BE3">
@@ -422,7 +422,7 @@
 
   <footer id="contato">
     <img src="/assets/logo-vertical.png" alt="" width="81" height="64">
-    <p style="margin:0">Analista de Marca — protótipo desenvolvido para a disciplina de Inteligência Artificial. A análise é gerada por IA (Claude, da Anthropic) e pode conter imprecisões, especialmente na leitura exata de cores e fontes. Use como apoio, não como decisão final.</p>
+    <p style="margin:0">Analista de Marca — protótipo desenvolvido para a disciplina de Inteligência Artificial. A análise é automática e pode conter imprecisões, especialmente na leitura exata de cores e fontes. Use como apoio, não como decisão final.</p>
   </footer>
 </div>
 
@@ -437,7 +437,7 @@
       <span class="meta" id="cli-manual-ok"></span>
     </div>
     <details class="cli-regras hidden" id="cli-regras">
-      <summary>Ver as regras da marca que a IA vai usar</summary>
+      <summary>Ver as regras da marca que serão usadas</summary>
       <div id="cli-regras-texto"></div>
     </details>
     <div class="cli-acoes" style="margin-top:12px">
@@ -454,7 +454,7 @@
       <div><label for="cli-nome">Nome da empresa <span class="obrig">*</span></label><input type="text" id="cli-nome" autocomplete="organization" placeholder="Ex.: Aurora Café" required></div>
       <div><label for="cli-senha">Senha <span class="obrig">*</span></label><input type="password" id="cli-senha" autocomplete="current-password" placeholder="mínimo 6 caracteres" required></div>
     </div>
-    <p class="cli-legenda hidden" id="cli-legenda"><span class="obrig">*</span> Obrigatório. Todo o resto é opcional, mas ajuda a IA a entender a sua marca.</p>
+    <p class="cli-legenda hidden" id="cli-legenda"><span class="obrig">*</span> Obrigatório. Todo o resto é opcional, mas deixa a análise mais precisa.</p>
     <fieldset class="cli-opc hidden" id="cli-marca">
       <legend>Sobre a marca <span class="opc">opcional</span></legend>
       <div class="cli-grid">
@@ -485,7 +485,7 @@
       <span class="cli-status" id="cli-status" aria-live="polite"></span>
       <span class="cli-msg" id="cli-msg" role="alert"></span>
     </div>
-    <p class="nota" id="cli-nota">O manual fica num armazenamento privado e só pode ser usado com o nome e a senha da empresa. A senha não é guardada, apenas uma versão protegida dela. Com PDF, a IA lê o manual uma única vez (de 1 a 3 minutos) e salva as regras da marca para as próximas análises.</p>
+    <p class="nota" id="cli-nota">O manual fica num armazenamento privado e só pode ser usado com o nome e a senha da empresa. A senha não é guardada, apenas uma versão protegida dela. Com PDF, o manual é lido uma única vez (de 1 a 3 minutos) e as regras da marca ficam salvas para as próximas análises.</p>
   </div>
 </dialog>
 
@@ -664,7 +664,7 @@
     } catch (e) {
       throw new Error('Não foi possível enviar o manual (' + e.message.replace(/^Vercel Blob:\s*/, '') + '). Tente de novo.');
     }
-    status('A IA está lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
+    status('Lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
     const { regras, plataforma } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
     const n = preencherPlataforma(plataforma, true);
     status('Manual lido.' + (n ? ' Preenchemos ' + n + (n > 1 ? ' campos' : ' campo') + ' da plataforma de marca (etapa 05) com o que estava no manual: confira.' : ''));
@@ -783,7 +783,7 @@
       const c = await renderizarPagina(pdf, n, 420);
       miniaturas.push({ numero: n, data: canvasReduzido(c, 420, 0.55).data });
     }
-    extStatus('A IA está procurando a página do logo…');
+    extStatus('Procurando a página do logo…');
     const { paginas } = await postarJson('/api/localizar', { modo: 'pagina', paginas: miniaturas, marca });
     if (!paginas || !paginas.length) throw new Error('Não encontrei no manual uma página com o logo isolado.');
     const achados = [];
@@ -893,7 +893,7 @@
       if ((cliModo === 'cadastrar' && !semManual) || cliModo === 'atualizar') {
         corpo.manual = await cliManualDoFormulario(nome, senha);
         cliStatus(corpo.manual.tipo === 'pdf-enviado'
-          ? 'PDF enviado. A IA está lendo o manual inteiro e anotando as regras da marca. Isso leva de 1 a 3 minutos, só desta vez…'
+          ? 'PDF enviado. Lendo o manual inteiro e anotando as regras da marca. Isso leva de 1 a 3 minutos, só desta vez…'
           : 'Salvando as regras…');
       }
       const dados = await chamarClientes(corpo);
@@ -1070,7 +1070,7 @@
       (peca.imagens || []).forEach((im) => { delete im.preview; delete im.w; delete im.h; });
       const payload = JSON.stringify({ manual, peca, contexto: { empresa: $('empresa').value.trim(), segmento: $('segmento').value.trim() || ((cliente && cliente.marca && cliente.marca.segmento) || ''), marca: (cliente && cliente.marca) || {}, plataforma: dadosPlataforma(), observacoes: $('sobre-empresa').value.trim() } });
       if (payload.length > LIMITE_PAYLOAD) throw new Error('Os arquivos somados ficaram grandes demais (máx. ~4 MB). Use um manual menor ou cole as regras como texto.');
-      status('A IA está lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
+      status('Lendo o manual e analisando a peça. Isso leva de 20 a 60 segundos…');
       $('resultado').innerHTML = '<p class="r-vazio">Analisando a peça…</p>';
       $('relatorio-titulo').textContent = 'Relatório detalhado'; $('relatorio-aviso').classList.add('hidden');
       const resp = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
@@ -1152,7 +1152,7 @@
             ${p.regra_do_manual ? `<p class="regra">Regra: ${esc(p.regra_do_manual)}</p>` : ''}
           </div>`).join('') : '<p style="margin:0">Nada a corrigir. A peça está dentro da marca. 🎉</p>'}
       </div>
-      <p class="r-nota">${r.limitacoes ? esc(r.limitacoes) + ' ' : ''}Análise gerada por IA (${esc(modelo)}).</p>
+      <p class="r-nota">${r.limitacoes ? esc(r.limitacoes) + ' ' : ''}Análise automática: confira antes de decidir.</p>
       </div>
       </div>
     `;
