@@ -270,6 +270,7 @@
     .cli-grid { grid-template-columns: 1fr; }
     footer { flex-direction: column; align-items: flex-start; }
   }
+  #relatorio-titulo b { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@
   </section>
 
   <section id="relatorio" aria-live="polite">
-    <h2 id="relatorio-titulo">Veja aqui um exemplo de relatório para empresa de cosméticos:</h2>
+    <h2 id="relatorio-titulo">Veja aqui um <b>exemplo</b> de relatório para empresa de cosméticos:</h2>
     <p class="r-vazio" id="relatorio-aviso">Uma peça já analisada, para você ver como fica. Quando você analisar a sua, o relatório dela aparece aqui no lugar.</p>
     <div id="resultado"></div>
   </section>
@@ -1079,7 +1080,7 @@
   }
 
   function renderizar(r, modelo, previa, exemplo) {
-    $('relatorio-titulo').textContent = exemplo ? 'Veja aqui um exemplo de relatório para empresa de cosméticos:' : 'Relatório detalhado';
+    $('relatorio-titulo').innerHTML = exemplo ? 'Veja aqui um <b>exemplo</b> de relatório para empresa de cosméticos:' : 'Relatório detalhado';
     $('relatorio-aviso').classList.toggle('hidden', !exemplo);
     const lateral = htmlPrevia(previa);
     const nota = Math.max(0, Math.min(100, Number(r.nota_geral) || 0));
