@@ -298,7 +298,7 @@
 
   <section class="bloco" id="planos">
     <h2>Planos</h2>
-    <p>Durante o protótipo, a análise é gratuita. Sem cadastro, você envia um manual em PDF de até 3 MB a cada análise. Com cadastro, o manual da sua marca (até 100 MB) fica salvo e as próximas análises usam as regras dele automaticamente.</p>
+    <p>Durante o protótipo, a análise é gratuita. Sem cadastro, você envia o manual em PDF (até 100 MB) a cada análise; o arquivo é apagado logo depois da leitura. Com cadastro, o manual da sua marca fica salvo e as próximas análises usam as regras dele automaticamente.</p>
   </section>
 
   <footer id="contato">
@@ -488,8 +488,42 @@
     if (usarExemplo) return { tipo: 'exemplo' };
     if (!arquivoManual) throw new Error('Anexe o manual de marca em PDF.');
     if (arquivoManual.type !== 'application/pdf') throw new Error('O manual precisa ser um arquivo PDF.');
-    if (arquivoManual.size > 3 * 1048576) throw new Error('O PDF do manual passa de 3 MB. Cadastre-se para salvar manuais de até 100 MB, ou envie só as páginas principais.');
-    return { tipo: 'pdf', data: await lerBase64(arquivoManual) };
+    if (arquivoManual.size > 100 * 1048576) throw new Error('O PDF do manual passa de 100 MB. Comprima o arquivo (ex.: ilovepdf.com) ou envie só as páginas principais.');
+    if (arquivoManual.size <= 3 * 1048576) return { tipo: 'pdf', data: await lerBase64(arquivoManual) };
+    return { tipo: 'texto', texto: await regrasDoManualGrande(arquivoManual) };
+  }
+
+  // Manual de 3 a 100 MB sem cadastro: o PDF vai direto para o armazenamento, a IA lê uma vez
+  // e devolve as regras em texto. O arquivo é apagado logo depois. As regras ficam só nesta aba,
+  // para as próximas análises com o mesmo manual não precisarem ler de novo.
+  const regrasPorArquivo = new Map();
+  function novoUuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  async function regrasDoManualGrande(arquivo) {
+    const chave = [arquivo.name, arquivo.size, arquivo.lastModified].join('|');
+    if (regrasPorArquivo.has(chave)) return regrasPorArquivo.get(chave);
+    const { upload } = await import('/assets/blob-upload.js');
+    const caminho = 'anonimos/' + novoUuid() + '/manual.pdf';
+    status('Enviando o manual… 0%');
+    try {
+      await upload(caminho, arquivo, {
+        access: 'private',
+        handleUploadUrl: '/api/upload',
+        clientPayload: JSON.stringify({ acao: 'anonimo' }),
+        contentType: 'application/pdf',
+        onUploadProgress: (p) => status('Enviando o manual… ' + Math.round(p.percentage) + '%')
+      });
+    } catch (e) {
+      throw new Error('Não foi possível enviar o manual (' + e.message.replace(/^Vercel Blob:\s*/, '') + '). Tente de novo.');
+    }
+    status('A IA está lendo o manual inteiro. Com manuais grandes isso leva de 1 a 3 minutos…');
+    const { regras } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    regrasPorArquivo.set(chave, regras);
+    return regras;
   }
 
   // ---------- Clientes cadastrados ----------
