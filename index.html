@@ -487,7 +487,7 @@
       <span class="cli-status" id="cli-status" aria-live="polite"></span>
       <span class="cli-msg" id="cli-msg" role="alert"></span>
     </div>
-    <p class="nota" id="cli-nota">O manual fica num armazenamento privado e só pode ser usado com o nome e a senha da empresa. A senha não é guardada, apenas uma versão protegida dela. Com PDF, o manual é lido uma única vez (de 1 a 3 minutos) e as regras da marca ficam salvas para as próximas análises.</p>
+    <p class="nota" id="cli-nota">O manual fica num armazenamento privado e só pode ser usado com o nome e a senha da empresa. A senha não é guardada, apenas uma versão protegida dela. O manual é enviado na etapa 02 da página: depois de lido, as regras da marca ficam salvas na sua conta para as próximas análises.</p>
   </div>
 </dialog>
 
@@ -651,6 +651,19 @@
     }
     return leiturasPorArquivo.get(chave);
   }
+  // Com a conta aberta (ou ao entrar depois), o manual lido na etapa 02 fica salvo na conta, se ela ainda não tiver um
+  let ultimaLeitura = null;
+  async function guardarLeituraNaConta() {
+    if (!cliente || !ultimaLeitura || (cliente.manual && cliente.manual.origem)) return;
+    const { regras, plataforma, cores, arquivo } = ultimaLeitura;
+    try {
+      const r = await chamarClientes({ acao: 'salvar-regras', nome: cliente.nome, senha: cliente.senha, regras, plataforma, cores, nomeArquivo: arquivo.name, tamanho: arquivo.size });
+      if (!r.salvo || !cliente) return;
+      cliente.manual = r.cliente.manual; cliente.regras = r.cliente.regras;
+      cliAtualizarTela(); atualizarFonteManual();
+      lerLogoDeArquivo(arquivo); // referência interna do logo, a partir do mesmo PDF
+    } catch (e) { console.warn('Manual não salvo na conta:', e); }
+  }
   async function lerManualNaIA(arquivo) {
     const { upload } = await import('/assets/blob-upload.js');
     const caminho = 'anonimos/' + novoUuid() + '/manual.pdf';
@@ -668,6 +681,8 @@
     }
     status('Lendo o manual (de 1 a 3 minutos). Enquanto isso, você pode seguir preenchendo as outras etapas…');
     const { regras, plataforma, cores } = await chamarClientes({ acao: 'manual-anonimo', caminho, nomeArquivo: arquivo.name });
+    ultimaLeitura = { regras, plataforma, cores, arquivo };
+    guardarLeituraNaConta();
     if (cores && cores.principal) aplicarCores(cores); // o visual ganha as cores da marca, mesmo sem cadastro
     const n = preencherPlataforma(plataforma, true);
     status('Manual lido.' + (n ? ' Preenchemos ' + n + (n > 1 ? ' campos' : ' campo') + ' da plataforma de marca (etapa 05) com o que estava no manual: confira.' : ''));
@@ -714,7 +729,7 @@
     $('cli-nota').classList.toggle('hidden', atualizando);
     $('cli-cancelar').classList.toggle('hidden', !atualizando);
     $('cli-trocar').classList.toggle('hidden', atualizando);
-    $('cli-area-manual').classList.toggle('hidden', !(cliModo === 'cadastrar' || cliModo === 'atualizar'));
+    $('cli-area-manual').classList.toggle('hidden', cliModo !== 'atualizar'); // no cadastro, o manual vai pela etapa 02 da página
     $('cli-marca').classList.toggle('hidden', cliModo !== 'cadastrar');
     $('cli-legenda').classList.toggle('hidden', cliModo !== 'cadastrar');
     $('cli-manual-opc').classList.toggle('hidden', cliModo !== 'cadastrar');
@@ -888,7 +903,7 @@
       if (!nome) throw new Error('Informe o nome do cliente.');
       if (senha.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
       const corpo = { acao: cliModo, nome, senha };
-      const semManual = cliModo === 'cadastrar' && !cliArquivo && !$('cli-texto').value.trim(); // no cadastro o manual é opcional
+      const semManual = cliModo === 'cadastrar'; // o manual não vai mais pelo cadastro: é enviado na etapa 02
       if ((cliModo === 'cadastrar' && !semManual) || cliModo === 'atualizar') cliConferirManual();
       if (cliModo === 'cadastrar') { corpo.marca = dadosDaMarca(); corpo.plataforma = dadosPlataforma(); }
       btn.disabled = true; btn.textContent = cliModo === 'entrar' ? 'Entrando…' : 'Salvando…';
@@ -902,7 +917,8 @@
       const dados = await chamarClientes(corpo);
       cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
       if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
-      aplicarCores(dados.cliente.cores);
+      if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
+      guardarLeituraNaConta();
       if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
       // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
       const doManual = dados.cliente.plataformaDoManual || {};
