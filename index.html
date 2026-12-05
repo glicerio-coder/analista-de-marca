@@ -72,13 +72,20 @@
   .caixa { background: #fff; border: 1.5px dashed var(--tracejado); border-radius: 8px; }
   .rot { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 11.5px; text-transform: uppercase; color: var(--ink); letter-spacing: .01em; }
   .campos-linha { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .campo-texto input { width: 100%; border: 0; background: none; padding: 12px; font: 700 12px 'Montserrat', sans-serif; text-transform: uppercase; color: var(--ink); border-radius: 8px; }
-  .campo-texto input::placeholder { color: var(--ink); opacity: 1; }
-  .campo-texto input:focus { outline: 2px solid var(--azul); }
+  /* Campos de digitar: borda sólida, rótulo pequeno em cima e texto de exemplo em cinza (o tracejado fica só nos uploads) */
+  .campo-texto, .campo-sobre, .pm-campo { border: 1.5px solid #CBD6E8; background: #fff; cursor: text; box-shadow: inset 0 1px 2px rgba(20,40,90,.05); transition: border-color .15s, box-shadow .15s; }
+  .campo-texto:hover, .campo-sobre:hover, .pm-campo:hover { border-color: #A9BBD8; }
+  .campo-texto:focus-within, .campo-sobre:focus-within, .pm-campo:focus-within { border-color: var(--azul); border-style: solid; box-shadow: 0 0 0 3px rgba(27,163,245,.16); }
+  .campo-texto .rot, .campo-sobre .rot, .pm-campo .rot { font-size: 10.5px; color: #5A6478; letter-spacing: .03em; }
+  .rot .opc { font-style: normal; font-weight: 500; text-transform: none; color: #8A93A6; }
+  .campo-texto { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px 8px; }
+  .campo-texto input { width: 100%; border: 0; background: none; padding: 2px 0; font: 500 14.5px 'Inter', sans-serif; color: var(--ink); }
+  .campo-texto input:focus { outline: none; }
+  .campo-texto input::placeholder, .campo-sobre textarea::placeholder, .pm-campo textarea::placeholder { color: #9AA3B5; opacity: 1; }
   .campo-sobre { flex: 1; padding: 12px 12px 6px; display: flex; flex-direction: column; }
   .campo-sobre textarea { flex: 1; min-height: 70px; border: 0; resize: vertical; font: inherit; font-size: 14px; padding: 6px 0 0; background: none; color: var(--ink); }
   .campo-sobre textarea:focus { outline: none; }
-  .campo-sobre:focus-within, .campo-up:focus-within { border-color: var(--azul); border-style: solid; }
+  .campo-up:focus-within { border-color: var(--azul); border-style: solid; }
   .campo-up { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 18px 14px; cursor: pointer; min-height: 190px; }
   .campo-up input { display: none; }
   .campo-up .rot { font-weight: 600; font-size: 11.5px; line-height: 1.4; }
@@ -111,7 +118,6 @@
   .pm-intro { margin: -2px 0 4px; font-size: 13.5px; color: var(--muted); }
   .pm-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pm-campo { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
-  .pm-campo:focus-within { border-color: var(--azul); border-style: solid; }
   .pm-campo.do-manual { border: 1.5px solid #9BD62A; background: #FAFFF0; }
   .pm-campo.do-manual .rot::after { content: 'veio do manual'; margin-left: 8px; font: 600 10px 'Inter', sans-serif; text-transform: none; color: #3E6B00; background: #E6F8C6; padding: 1px 7px; border-radius: 99px; vertical-align: 1px; }
   .pm-campo .rot { font-size: 11px; }
@@ -311,14 +317,14 @@
           <p class="etapa-tit"><b>01</b><span>Sua empresa</span></p>
           <div class="etapa-corpo">
             <div class="campos-linha">
-              <div class="caixa campo-texto"><input type="text" id="empresa" placeholder="Empresa" aria-label="Nome da empresa" autocomplete="organization"></div>
-              <div class="caixa campo-texto"><input type="text" id="segmento" placeholder="Segmento de mercado" aria-label="Segmento de mercado" list="segmentos"></div>
+              <label class="caixa campo-texto"><span class="rot">Empresa</span><input type="text" id="empresa" placeholder="Digite o nome da empresa" autocomplete="off"></label>
+              <label class="caixa campo-texto"><span class="rot">Segmento de mercado</span><input type="text" id="segmento" placeholder="Ex.: beleza e cosméticos" list="segmentos" autocomplete="off"></label>
             </div>
             <datalist id="segmentos">
               <option value="Alimentos e bebidas"><option value="Beleza e cosméticos"><option value="Moda e acessórios"><option value="Saúde e bem-estar"><option value="Tecnologia"><option value="Educação"><option value="Varejo"><option value="Serviços financeiros"><option value="Imobiliário"><option value="Turismo e hotelaria">
             </datalist>
             <label class="caixa campo-sobre">
-              <span class="rot">Preencha algumas linhas sobre a sua empresa (opcional):</span>
+              <span class="rot">Sobre a sua empresa <i class="opc">(opcional)</i></span>
               <textarea id="sobre-empresa" placeholder="Ex.: cafeteria de bairro, público jovem, tom acolhedor"></textarea>
             </label>
           </div>
