@@ -23,6 +23,9 @@ module.exports = async function handler(req, res) {
     if (acao === 'salvar-regras') {
       return res.status(200).json(await clientes.salvarRegras({ nome, senha, regras, nomeArquivo, tamanho, cores, plataforma }));
     }
+    if (acao === 'refazer-plataforma') {
+      return res.status(200).json(await clientes.refazerPlataforma({ nome, senha }));
+    }
     if (acao === 'completar-marca') {
       return res.status(200).json(await clientes.completarMarca({ nome, senha }));
     }

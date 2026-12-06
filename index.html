@@ -1135,7 +1135,8 @@
     if (cliente.marca.sobre) $('sobre-empresa').value = cliente.marca.sobre;
     if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
     guardarLeituraNaConta();
-    if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
+    if (dados.cliente.temManual && !dados.cliente.plataformaRevisada) refazerPlataforma();
+    else if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
     // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
     const doManual = dados.cliente.plataformaDoManual || {};
     preencherPlataforma(doManual, true);
@@ -1258,6 +1259,28 @@
     document.body.classList.add('com-marca');
   }
   // Contas antigas: busca a plataforma e as cores no manual já salvo (uma vez; leva alguns segundos)
+  // Correção única por conta: relê o manual salvo e regrava a plataforma só com os dados desta empresa
+  // (versões antigas podiam misturar a plataforma de duas contas usadas no mesmo navegador)
+  async function refazerPlataforma() {
+    if (!cliente) return;
+    const quem = cliente;
+    status('Conferindo a plataforma de marca de ' + quem.nome + ' com o manual…');
+    try {
+      const r = await chamarClientes({ acao: 'refazer-plataforma', nome: quem.nome, senha: quem.senha });
+      if (cliente !== quem) return;
+      if (r.cores && r.cores.principal) aplicarCores(r.cores);
+      if (r.refeita) {
+        try { localStorage.removeItem(chavePm()); } catch (_) { /* ignora */ }
+        camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual', 'editando', 'salvo'); });
+        const n = preencherPlataforma(r.plataformaDoManual || {}, true);
+        cliente.plataforma = r.plataforma || {};
+        status(n ? 'Plataforma de marca de ' + quem.nome + ' refeita a partir do manual (' + n + ' campos).' : '');
+      } else status('');
+    } catch (e) {
+      console.warn('Não foi possível refazer a plataforma:', e);
+      status('');
+    }
+  }
   async function completarMarca() {
     if (!cliente) return;
     const quem = cliente;
