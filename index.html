@@ -1053,7 +1053,7 @@
   }
 
   $('cli-cancelar').addEventListener('click', () => cliModoNovo('entrar'));
-  $('cli-sair').addEventListener('click', () => { cliente = null; try { localStorage.removeItem('am-sessao'); } catch (_) {} aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
+  $('cli-sair').addEventListener('click', () => { cliente = null; try { localStorage.removeItem('am-sessao'); localStorage.removeItem('am-plataforma'); } catch (_) {} limparDadosEmpresa(); $('empresa').value = ''; aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
 
   // Confere o manual do formulário antes de qualquer envio
   function dadosDaMarca() {
@@ -1128,8 +1128,11 @@
   // O navegador guarda só um token de sessão (30 dias), nunca a senha.
   function aposEntrar(dados, senha) {
     if (dados.cliente.sessao) { senha = dados.cliente.sessao; guardar('am-sessao', JSON.stringify({ nome: dados.cliente.nome, sessao: senha })); }
+    // Entrou numa conta: o formulário começa limpo e só recebe os dados DESTA empresa
+    limparDadosEmpresa();
     cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
-    if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
+    if (cliente.marca.segmento) $('segmento').value = cliente.marca.segmento;
+    if (cliente.marca.sobre) $('sobre-empresa').value = cliente.marca.sobre;
     if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
     guardarLeituraNaConta();
     if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
@@ -1137,7 +1140,7 @@
     const doManual = dados.cliente.plataformaDoManual || {};
     preencherPlataforma(doManual, true);
     preencherPlataforma(dados.cliente.plataforma || {}, false);
-    if (Object.keys(dadosPlataforma()).length) salvarPlataforma(); // leva para a conta o que já estava digitado
+    preencherPlataforma(rascunhoPm(), false); // rascunho desta conta que ainda não tinha ido para o servidor
     atualizarFonteManual(); cliAtualizarTela();
     if (acaoPendente) retomarAcao();
   }
@@ -1202,14 +1205,24 @@
     $('pm-conta').textContent = n ? n + ' de ' + camposPm.length + ' preenchidos' : '';
     // (o contador ficava no convite fechado; removido a pedido)
   }
-  try {
-    const salvo = JSON.parse(localStorage.getItem('am-plataforma') || '{}');
+  // O rascunho da plataforma é guardado por conta: uma empresa nunca vê os dados de outra
+  function chavePm() { return cliente ? 'am-plataforma:' + cliente.nome.trim().toLowerCase() : 'am-plataforma'; }
+  function rascunhoPm() { try { return JSON.parse(localStorage.getItem(chavePm()) || '{}'); } catch (_) { return {}; } }
+  // Limpa tudo o que é da empresa (ao sair ou ao entrar em outra conta)
+  function limparDadosEmpresa() {
+    camposPm.forEach((el) => { el.value = ''; el.closest('.pm-campo').classList.remove('do-manual', 'editando', 'salvo'); });
+    $('sobre-empresa').value = ''; $('segmento').value = '';
+    ajustarCamposPm(); atualizarContaPm();
+  }
+  // Sem conta aberta, recupera o rascunho anônimo; com sessão guardada, quem preenche é a conta
+  if (!lembrar('am-sessao')) {
+    const salvo = rascunhoPm();
     camposPm.forEach((el) => { if (salvo[el.dataset.pm]) el.value = salvo[el.dataset.pm]; });
-  } catch (_) { /* ignora */ }
+  }
   // Na conta (se a pessoa entrou), a plataforma é salva alguns segundos depois da última edição
   let pmTimer = null;
   function salvarPlataforma() {
-    guardar('am-plataforma', JSON.stringify(dadosPlataforma()));
+    guardar(chavePm(), JSON.stringify(dadosPlataforma()));
     atualizarContaPm();
     if (!cliente) return;
     clearTimeout(pmTimer);
@@ -1279,7 +1292,7 @@
   // Ao digitar, aparece um botão "Salvar" pequeno no próprio campo. O rascunho fica no navegador;
   // o clique salva na hora (e na conta, se a pessoa entrou) e mostra "Salvo ✓".
   function salvarAgora() {
-    guardar('am-plataforma', JSON.stringify(dadosPlataforma()));
+    guardar(chavePm(), JSON.stringify(dadosPlataforma()));
     atualizarContaPm();
     clearTimeout(pmTimer);
     if (!cliente) return Promise.resolve();
@@ -1309,7 +1322,7 @@
       campo.classList.remove('do-manual', 'salvo');
       campo.classList.add('editando');
       btn.textContent = 'Salvar';
-      guardar('am-plataforma', JSON.stringify(dadosPlataforma())); // rascunho local, para não perder
+      guardar(chavePm(), JSON.stringify(dadosPlataforma())); // rascunho local, para não perder
       atualizarContaPm();
     });
   });
