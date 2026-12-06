@@ -90,6 +90,16 @@
   .campo-texto select:invalid { color: #9AA3B5; }
   .campo-tipo.falta { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(200,52,43,.12); }
   .campo-texto input::placeholder, .campo-sobre textarea::placeholder, .pm-campo textarea::placeholder { color: #9AA3B5; opacity: 1; }
+  .cad-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 2px; }
+  .btn-cad { border: 0; background: var(--roxo); color: #fff; font: inherit; font-weight: 600; font-size: 14px; padding: 11px 20px; border-radius: 99px; cursor: pointer; }
+  .btn-cad:disabled { opacity: .6; cursor: wait; }
+  .cad-entrar { font-size: 13.5px; color: var(--muted); }
+  .cad-msg { flex-basis: 100%; font-size: 13px; color: var(--bad); }
+  .cad-msg:empty { display: none; }
+  .cad-msg.info { color: var(--ink); background: var(--soft); border-radius: 10px; padding: 9px 12px; line-height: 1.45; }
+  .cad-conta { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .etapa-1.pedir-cadastro { box-shadow: 0 0 0 3px var(--roxo); transition: box-shadow .2s; }
+  body.logado #empresa { color: var(--ink); }
   .campo-sobre { flex: 1; padding: 12px 12px 6px; display: flex; flex-direction: column; }
   .campo-sobre textarea { flex: 1; min-height: 70px; border: 0; resize: vertical; font: inherit; font-size: 14px; padding: 6px 0 0; background: none; color: var(--ink); }
   .campo-sobre textarea:focus { outline: none; }
@@ -359,10 +369,11 @@
     <div class="painel">
       <div class="grade">
         <div class="etapa etapa-1">
-          <p class="etapa-tit"><b>01</b><span>Sua empresa</span></p>
+          <p class="etapa-tit"><b>01</b><span id="etapa1-tit">Cadastre-se</span></p>
           <div class="etapa-corpo">
             <div class="campos-linha">
-              <label class="caixa campo-texto"><span class="rot">Empresa</span><input type="text" id="empresa" placeholder="Digite o nome da empresa" autocomplete="off"></label>
+              <label class="caixa campo-texto"><span class="rot">Empresa</span><input type="text" id="empresa" placeholder="Digite o nome da empresa" autocomplete="organization"></label>
+              <label class="caixa campo-texto" id="cad-senha-caixa"><span class="rot">Crie uma senha</span><input type="password" id="cad-senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></label>
               <label class="caixa campo-texto"><span class="rot">Segmento de mercado</span><input type="text" id="segmento" placeholder="Ex.: beleza e cosméticos" list="segmentos" autocomplete="off"></label>
             </div>
             <datalist id="segmentos">
@@ -372,6 +383,12 @@
               <span class="rot">Sobre a sua empresa <i class="opc">(opcional)</i></span>
               <textarea id="sobre-empresa" placeholder="Ex.: cafeteria de bairro, público jovem, tom acolhedor"></textarea>
             </label>
+            <div class="cad-acoes" id="cad-acoes">
+              <button type="button" class="btn-cad" id="cad-criar">Criar conta</button>
+              <span class="cad-entrar">Já tem conta? <button type="button" class="link-btn" id="cad-entrar">Entrar</button></span>
+              <span class="cad-msg" id="cad-msg" role="alert"></span>
+            </div>
+            <p class="cad-conta hidden" id="cad-conta">✓ Conta ativa. Os dados da empresa ficam salvos para as próximas análises.</p>
           </div>
         </div>
         <div class="etapa">
@@ -581,8 +598,16 @@
     if (temCliente) {
       $('ola-nome').textContent = cliente.nome;
       $('apoio-cliente-nome').textContent = cliente.nome;
-      if (!$('empresa').value.trim()) $('empresa').value = cliente.nome;
+      $('empresa').value = cliente.nome;
+      if (cliente.marca && cliente.marca.sobre && !$('sobre-empresa').value.trim()) $('sobre-empresa').value = cliente.marca.sobre;
     }
+    // Etapa 01: sem conta é o próprio cadastro; com conta, mostra os dados da empresa
+    $('etapa1-tit').textContent = temCliente ? 'Sua empresa' : 'Cadastre-se';
+    $('empresa').readOnly = temCliente;
+    $('cad-senha-caixa').classList.toggle('hidden', temCliente);
+    $('cad-acoes').classList.toggle('hidden', temCliente);
+    $('cad-conta').classList.toggle('hidden', !temCliente);
+    if (temCliente) { $('cad-msg').textContent = ''; document.querySelector('.etapa-1').classList.remove('pedir-cadastro'); }
   }
   $('sair-exemplo').addEventListener('click', () => { usarExemplo = false; if ($('empresa').value === 'Aurora Café') $('empresa').value = ''; atualizarFonteManual(); });
 
@@ -590,7 +615,7 @@
   const dlg = $('dlg-cliente');
   function abrirConta(modo) { if (!cliente) cliModoNovo(modo); else cliModoNovo(modo === 'atualizar' ? 'atualizar' : 'entrar'); if (!dlg.open) dlg.showModal(); }
   $('abrir-entrar').addEventListener('click', () => abrirConta('entrar'));
-  $('abrir-cadastro').addEventListener('click', () => abrirConta('cadastrar'));
+  $('abrir-cadastro').addEventListener('click', () => irParaCadastro());
   $('abrir-conta').addEventListener('click', () => abrirConta('entrar'));
   $('apoio-trocar').addEventListener('click', () => abrirConta('atualizar'));
   $('dlg-fechar').addEventListener('click', () => dlg.close());
@@ -604,10 +629,48 @@
     if (cliente) return false;
     e.preventDefault(); e.stopImmediatePropagation();
     acaoPendente = acao;
-    abrirConta('cadastrar');
-    $('cli-aviso').classList.remove('hidden');
+    irParaCadastro('Para usar o Analista de Marca, crie a sua conta aqui: só o nome da empresa e uma senha. Se já tiver conta, clique em Entrar.');
     return true;
   }
+  // O cadastro fica na etapa 01 da página: leva a pessoa até lá
+  function irParaCadastro(aviso) {
+    const et = document.querySelector('.etapa-1');
+    et.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    et.classList.add('pedir-cadastro');
+    $('cad-msg').textContent = aviso || ''; $('cad-msg').classList.add('info');
+    setTimeout(() => ($('empresa').value.trim() ? $('cad-senha') : $('empresa')).focus({ preventScroll: true }), 400);
+  }
+  $('cad-entrar').addEventListener('click', () => {
+    if ($('empresa').value.trim()) $('cli-nome').value = $('empresa').value.trim();
+    abrirConta('entrar');
+    if (acaoPendente) $('cli-aviso').classList.add('hidden');
+  });
+  $('cad-criar').addEventListener('click', async () => {
+    const msg = $('cad-msg'); msg.textContent = ''; msg.classList.remove('info');
+    const btn = $('cad-criar');
+    const nome = $('empresa').value.trim(); const senha = $('cad-senha').value;
+    if (!nome) { msg.textContent = 'Digite o nome da empresa.'; $('empresa').focus(); return; }
+    if (senha.length < 6) { msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; $('cad-senha').focus(); return; }
+    const marca = {};
+    if ($('segmento').value.trim()) marca.segmento = $('segmento').value.trim();
+    if ($('sobre-empresa').value.trim()) marca.sobre = $('sobre-empresa').value.trim();
+    btn.disabled = true; btn.textContent = 'Criando…';
+    try {
+      await chamarClientes({ acao: 'verificar', nome, senha });
+      const dados = await chamarClientes({ acao: 'cadastrar', nome, senha, marca, plataforma: dadosPlataforma() });
+      $('cad-senha').value = '';
+      aposEntrar(dados, senha);
+      guardar('am-cliente', cliente.nome);
+      garantirLogoOficial();
+    } catch (e) {
+      msg.textContent = e.message;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Criar conta';
+    }
+  });
+  ['empresa', 'cad-senha'].forEach((id) => $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && !cliente) { e.preventDefault(); if (!$('cad-criar').disabled) $('cad-criar').click(); }
+  }));
   [['drop-manual', 'manual'], ['drop-peca', 'peca']].forEach(([id, acao]) => {
     $(id).addEventListener('click', (e) => exigirConta(e, acao), true);
     $(id).addEventListener('drop', (e) => { if (exigirConta(e, acao)) $(id).classList.remove('over'); }, true);
@@ -616,6 +679,7 @@
   function retomarAcao() {
     const acao = acaoPendente; acaoPendente = null;
     $('cli-aviso').classList.add('hidden');
+    $('cad-msg').textContent = ''; document.querySelector('.etapa-1').classList.remove('pedir-cadastro');
     if (acao === 'analisar') setTimeout(() => $('btn-analisar').click(), 950);
     else if (acao === 'manual') status('Pronto, você já entrou. Agora suba o manual na etapa 02.');
     else if (acao === 'peca') status('Pronto, você já entrou. Agora suba a peça na etapa 03.');
