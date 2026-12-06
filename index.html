@@ -153,6 +153,37 @@
   .convite-ex .convite-ic { background: var(--lima); color: var(--escuro); }
   .convite-ex .convite-topo .seta { color: var(--lima); }
   .convite-ex.hidden { display: none; }
+  /* Imagem que acompanha cada faixa: metade da altura da faixa de abertura (hero) */
+  .convite-img { flex: none; align-self: stretch; position: relative; overflow: hidden; width: clamp(220px, 34%, 420px); height: clamp(160px, 21vw, 220px); margin: -22px -28px -22px 6px; }
+  .ilu-pm { background: linear-gradient(135deg, var(--roxo) 0%, color-mix(in srgb, var(--roxo) 70%, #000) 100%); }
+  .ilu-card { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.18); padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; font: 700 11px 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+  .ilu-card i { display: block; height: 6px; border-radius: 9px; background: #E3E7F0; width: 120px; }
+  .ilu-card i.curta { width: 80px; }
+  .ilu-c1 { left: 7%; top: 9%; transform: rotate(-4deg); }
+  .ilu-c2 { right: 5%; top: 32%; transform: rotate(3deg); }
+  .ilu-c3 { left: 9%; bottom: 8%; flex-direction: row; align-items: center; gap: 12px; transform: rotate(-1deg); }
+  .ilu-c3 b { writing-mode: horizontal-tb; }
+  .ilu-chips { display: flex; gap: 5px; }
+  .ilu-chips u { text-decoration: none; font: 600 10.5px 'Inter', sans-serif; text-transform: none; letter-spacing: 0; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--roxo); border: 1px solid var(--line); }
+  .ilu-aa { font: 800 26px 'Montserrat', sans-serif; text-transform: none; color: var(--roxo); line-height: 1; }
+  .ilu-cores { display: flex; gap: 4px; }
+  .ilu-cores s { width: 16px; height: 16px; border-radius: 99px; background: var(--roxo); }
+  .ilu-cores s:nth-child(2) { background: var(--lima); }
+  .ilu-cores s:nth-child(3) { background: var(--escuro); }
+  .ilu-ex img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .ilu-ex::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--escuro) 0%, transparent 35%); }
+  .ilu-nota { position: absolute; z-index: 1; right: 14px; top: 14px; background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 12px; font: 600 12px 'Inter', sans-serif; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); line-height: 1.1; }
+  .ilu-nota b { font: 800 26px 'Montserrat', sans-serif; color: var(--bad); }
+  .ilu-nota small { display: block; font-size: 10.5px; font-weight: 700; color: var(--bad); text-transform: uppercase; letter-spacing: .05em; margin-top: 3px; }
+  .ilu-linhas { position: absolute; z-index: 1; right: 14px; bottom: 14px; width: 130px; background: rgba(255,255,255,.94); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .ilu-linhas i { display: block; height: 6px; border-radius: 9px; background: #E3E7F0; position: relative; overflow: hidden; }
+  .ilu-linhas i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--bad); border-radius: 9px; }
+  .ilu-linhas i:nth-child(3)::before { background: #E0A100; }
+  @media (max-width: 720px) {
+    .convite-topo { flex-wrap: wrap; }
+    .convite-img { order: -1; width: calc(100% + 36px); height: 150px; margin: -18px -18px 4px; }
+    .ilu-c2 { display: none; } .ilu-c1 { left: 8%; top: 12%; } .ilu-c3 { left: auto; right: 8%; bottom: 12%; }
+  }
   @media (max-width: 720px) { .convite-topo { padding: 18px; gap: 14px; } .convite-pm .plataforma { padding: 0 16px 18px; } }
   .plataforma .etapa-tit .opc { text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
   .pm-conta { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--roxo); background: #F0F0FF; padding: 3px 10px; border-radius: 99px; text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
@@ -441,6 +472,11 @@
       <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… É opcional. <em id="convite-pm-conta"></em></small></span>
       <i class="seta" aria-hidden="true"></i>
+      <span class="convite-img ilu-pm" aria-hidden="true">
+        <span class="ilu-card ilu-c1"><b>Propósito</b><i></i><i class="curta"></i></span>
+        <span class="ilu-card ilu-c2"><b>Valores</b><span class="ilu-chips"><u>cuidado</u><u>ousadia</u><u>afeto</u></span></span>
+        <span class="ilu-card ilu-c3"><b>Tom de voz</b><span class="ilu-aa">Aa</span><span class="ilu-cores"><s></s><s></s><s></s></span></span>
+      </span>
     </button>
     <div class="plataforma hidden" id="plataforma">
       <span class="pm-conta hidden" id="pm-conta"></span>
@@ -468,6 +504,11 @@
       <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
       <span class="convite-txt"><strong>Veja um exemplo de relatório</strong><small>Uma peça de cosméticos já analisada: nota, critérios e o que corrigir.</small></span>
       <i class="seta" aria-hidden="true"></i>
+      <span class="convite-img ilu-ex" aria-hidden="true">
+        <img src="/assets/exemplo-ohmea.jpg" alt="" loading="lazy">
+        <span class="ilu-nota"><b>12</b>/100<small>Reprovada</small></span>
+        <span class="ilu-linhas"><i style="--w:20%"></i><i style="--w:45%"></i><i style="--w:70%"></i></span>
+      </span>
     </button>
   </section>
 
@@ -484,7 +525,7 @@
     </section>
     <section class="box box-claro" id="planos">
       <h2>Planos</h2>
-      <p>Durante o protótipo, a análise é gratuita. Sem cadastro, você envia o manual em PDF (até 100 MB) a cada análise; o arquivo é apagado logo depois da leitura. Com cadastro, o manual da sua marca fica salvo e as próximas análises usam as regras dele automaticamente.</p>
+      <p>Durante o protótipo, a análise é gratuita. Basta criar a sua conta com o nome da empresa e uma senha. O manual da sua marca (PDF de até 100 MB) fica salvo e as próximas análises usam as regras dele automaticamente.</p>
     </section>
     <section class="box box-cinza" id="como-funciona">
       <h2>Como funciona</h2>
