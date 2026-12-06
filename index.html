@@ -46,6 +46,11 @@
   .btn-entrar { border: 0; background: none; font: 600 12px 'Montserrat', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: var(--ink); cursor: pointer; padding: 6px 2px; }
   .btn-cadastro { border: 0; background: var(--lima); color: var(--ink); font: 700 12px 'Montserrat', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 7px 16px; border-radius: 99px; cursor: pointer; }
   .btn-cadastro:hover { filter: brightness(.96); }
+  .btn-avulso { border: 1.5px solid var(--ink); background: none; color: var(--ink); font: 600 12px 'Montserrat', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+  .btn-avulso[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .btn-avulso, .btn-entrar, .btn-cadastro { white-space: nowrap; }
+  @media (max-width: 720px) { .conta { gap: 8px; } .btn-avulso, .btn-cadastro { padding: 6px 10px; font-size: 11px; } .btn-entrar { font-size: 11px; } }
+  .cad-avulso { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
   .ola { font-size: 13px; color: var(--muted); }
   .ola strong { color: var(--ink); }
 
@@ -389,6 +394,7 @@
       <a href="#contato">Contato</a>
     </nav>
     <div class="conta" id="conta-deslogado">
+      <button type="button" class="btn-avulso" id="usar-avulso" aria-pressed="false">Usar sem cadastro</button>
       <button type="button" class="btn-entrar" id="abrir-entrar">Entrar</button>
       <button type="button" class="btn-cadastro" id="abrir-cadastro">Cadastre-se</button>
     </div>
@@ -433,6 +439,7 @@
               <span class="cad-entrar">Já tem conta? <button type="button" class="link-btn" id="cad-entrar">Entrar</button></span>
               <span class="cad-msg" id="cad-msg" role="alert"></span>
             </div>
+            <p class="cad-avulso hidden" id="cad-avulso">Você está usando sem cadastro: o manual, a plataforma e as análises não ficam salvos. <button type="button" class="link-btn" id="avulso-criar">Criar conta</button></p>
             <p class="cad-conta hidden" id="cad-conta">✓ Conta ativa. Os dados da empresa ficam salvos para as próximas análises.</p>
           </div>
         </div>
@@ -545,7 +552,7 @@
     </section>
     <section class="box box-claro" id="planos">
       <h2>Planos</h2>
-      <p>Durante o protótipo, a análise é gratuita. Basta criar a sua conta com o nome da empresa e uma senha. O manual da sua marca (PDF de até 100 MB) fica salvo e as próximas análises usam as regras dele automaticamente.</p>
+      <p>Durante o protótipo, a análise é gratuita. Com conta (só o nome da empresa e uma senha), o manual da sua marca fica salvo, junto com a plataforma e o histórico de análises. Se preferir, use sem cadastro: você envia o manual em PDF (até 100 MB) a cada análise e nada fica guardado.</p>
     </section>
     <section class="box box-cinza" id="como-funciona">
       <h2>Como funciona</h2>
@@ -634,6 +641,7 @@
   const LIMITE_PAYLOAD = 4_200_000; // caracteres (limite da hospedagem ~4,5 MB)
   let arquivoManual = null;
   let arquivoPeca = null;
+  let modoAvulso = false; // aba "Usar sem cadastro": usa a ferramenta sem conta, sem salvar nada
   let analiseAberta = null, histTodas = false; // histórico de análises da conta
   let tituloRelatorio = 'Relatório detalhado';
   let usarExemplo = false;     // manual de exemplo (Aurora Café), para testar sem ter um manual
@@ -665,10 +673,15 @@
     }
     renderHistorico();
     // Etapa 01: sem conta é o próprio cadastro; com conta, mostra os dados da empresa
-    $('etapa1-tit').textContent = temCliente ? 'Sua empresa' : 'Cadastre-se';
+    // Na aba "Usar sem cadastro", a etapa 01 é só o formulário da empresa (nada é salvo)
+    const avulso = !temCliente && modoAvulso;
+    $('etapa1-tit').textContent = temCliente || avulso ? 'Sua empresa' : 'Cadastre-se';
     $('empresa').readOnly = temCliente;
-    $('cad-senha-caixa').classList.toggle('hidden', temCliente);
-    $('cad-acoes').classList.toggle('hidden', temCliente);
+    $('cad-senha-caixa').classList.toggle('hidden', temCliente || avulso);
+    $('cad-acoes').classList.toggle('hidden', temCliente || avulso);
+    $('cad-avulso').classList.toggle('hidden', !avulso);
+    $('usar-avulso').setAttribute('aria-pressed', String(avulso));
+    $('usar-avulso').textContent = avulso ? 'Sem cadastro ✓' : 'Usar sem cadastro';
     $('cad-conta').classList.toggle('hidden', !temCliente);
     if (temCliente) { $('cad-msg').textContent = ''; document.querySelector('.etapa-1').classList.remove('pedir-cadastro'); }
   }
@@ -678,7 +691,14 @@
   const dlg = $('dlg-cliente');
   function abrirConta(modo) { if (!cliente) cliModoNovo(modo); else cliModoNovo(modo === 'atualizar' ? 'atualizar' : 'entrar'); if (!dlg.open) dlg.showModal(); }
   $('abrir-entrar').addEventListener('click', () => abrirConta('entrar'));
-  $('abrir-cadastro').addEventListener('click', () => irParaCadastro());
+  $('abrir-cadastro').addEventListener('click', () => { modoAvulso = false; atualizarFonteManual(); irParaCadastro(); });
+  $('usar-avulso').addEventListener('click', () => {
+    modoAvulso = !modoAvulso;
+    $('cad-msg').textContent = ''; document.querySelector('.etapa-1').classList.remove('pedir-cadastro');
+    atualizarFonteManual();
+    if (modoAvulso) { $('analisar').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (acaoPendente) { acaoPendente = null; } }
+  });
+  $('avulso-criar').addEventListener('click', () => { modoAvulso = false; atualizarFonteManual(); irParaCadastro(); });
   $('abrir-conta').addEventListener('click', () => abrirConta('entrar'));
   $('apoio-trocar').addEventListener('click', () => abrirConta('atualizar'));
   $('dlg-fechar').addEventListener('click', () => dlg.close());
@@ -689,7 +709,7 @@
   // continuam visíveis; ao tentar subir arquivo ou analisar, abre o cadastro e, depois de entrar, segue de onde parou.
   let acaoPendente = null;
   function exigirConta(e, acao) {
-    if (cliente) return false;
+    if (cliente || modoAvulso) return false;
     e.preventDefault(); e.stopImmediatePropagation();
     acaoPendente = acao;
     irParaCadastro('Para usar o Analista de Marca, crie a sua conta aqui: só o nome da empresa e uma senha. Se já tiver conta, clique em Entrar.');
