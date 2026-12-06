@@ -470,7 +470,7 @@
   <section class="convite-box convite-pm" id="bloco-pm">
     <button type="button" class="convite-topo" id="abrir-pm" aria-expanded="false" aria-controls="plataforma">
       <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-      <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… É opcional. <em id="convite-pm-conta"></em></small></span>
+      <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… É opcional.</small></span>
       <i class="seta" aria-hidden="true"></i>
       <span class="convite-img ilu-pm" aria-hidden="true">
         <span class="ilu-card ilu-c1"><b>Propósito</b><i></i><i class="curta"></i></span>
@@ -1201,7 +1201,7 @@
   function atualizarContaPm() {
     const n = Object.keys(dadosPlataforma()).length;
     $('pm-conta').textContent = n ? n + ' de ' + camposPm.length + ' preenchidos' : '';
-    $('convite-pm-conta').textContent = n ? '· ' + n + ' de ' + camposPm.length + ' preenchidos' : '';
+    // (o contador ficava no convite fechado; removido a pedido)
   }
   try {
     const salvo = JSON.parse(localStorage.getItem('am-plataforma') || '{}');
