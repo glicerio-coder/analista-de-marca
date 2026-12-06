@@ -118,22 +118,28 @@
   .btn-analisar:disabled { cursor: progress; opacity: .75; }
   .btn-analisar .play { width: 58px; height: 64px; align-self: center; color: var(--lima); }
   .btn-analisar .spinner { align-self: center; width: 46px; height: 46px; border: 4px solid var(--lima); border-top-color: transparent; }
-  .convites { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
-  .convite { display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px 18px; border: 1.5px solid #CBD6E8; border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
-  .convite:hover { border-color: var(--roxo); box-shadow: 0 4px 14px rgba(20,40,90,.08); }
-  .convite[aria-expanded="true"] { border-color: var(--roxo); }
-  .convite-num { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: var(--roxo); color: #fff; font: 700 12.5px 'Montserrat', sans-serif; }
-  .convite-ic svg { width: 18px; height: 18px; }
-  .convite-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-  .convite-txt strong { font: 700 14.5px 'Montserrat', sans-serif; }
-  .convite-txt small { font-size: 13px; color: #5A6478; line-height: 1.4; }
-  .convite-txt em { font-style: normal; font-weight: 600; color: var(--roxo); }
-  .convite .seta { flex: none; width: 10px; height: 10px; border-right: 2.5px solid var(--roxo); border-bottom: 2.5px solid var(--roxo); transform: rotate(45deg); margin: -4px 6px 0 0; transition: transform .2s; }
-  .convite[aria-expanded="true"] .seta { transform: rotate(-135deg); margin-top: 4px; }
-  .convite.hidden { display: none; }
-  .convites:has(.convite.hidden) { grid-template-columns: 1fr; }
-  @media (max-width: 720px) { .convites { grid-template-columns: 1fr; } }
-  .plataforma { margin-top: 18px; }
+  .convite-box { margin-top: 18px; border-radius: 16px; overflow: hidden; }
+  .convite-topo { width: 100%; display: flex; align-items: center; gap: 18px; text-align: left; padding: 22px 28px; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+  .convite-ic { flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 99px; }
+  .convite-ic svg { width: 22px; height: 22px; }
+  .convite-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .convite-txt strong { font: 700 clamp(16px, 1.6vw, 19px) 'Montserrat', sans-serif; }
+  .convite-txt small { font-size: 14px; line-height: 1.45; opacity: .85; }
+  .convite-txt em { font-style: normal; font-weight: 700; }
+  .convite-topo .seta { flex: none; width: 12px; height: 12px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); margin: -6px 8px 0 0; transition: transform .2s; }
+  .convite-topo[aria-expanded="true"] .seta { transform: rotate(-135deg); margin-top: 6px; }
+  /* Plataforma: lilás claro com acento da marca */
+  .convite-pm { background: linear-gradient(120deg, var(--soft) 0%, #E9E6FF 100%); border: 1.5px solid #D9D4FB; color: var(--ink); }
+  body.com-marca .convite-pm { background: var(--soft); border-color: var(--line); }
+  .convite-pm .convite-ic { background: var(--roxo); color: #fff; }
+  .convite-pm .convite-topo .seta, .convite-pm em { color: var(--roxo); }
+  .convite-pm .plataforma { padding: 0 28px 24px; margin: 0; }
+  /* Exemplo: escuro, com destaque verde */
+  .convite-ex { background: var(--escuro); color: #fff; }
+  .convite-ex .convite-ic { background: var(--lima); color: var(--escuro); }
+  .convite-ex .convite-topo .seta { color: var(--lima); }
+  .convite-ex.hidden { display: none; }
+  @media (max-width: 720px) { .convite-topo { padding: 18px; gap: 14px; } .convite-pm .plataforma { padding: 0 16px 18px; } }
   .plataforma .etapa-tit .opc { text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
   .pm-conta { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--roxo); background: #F0F0FF; padding: 3px 10px; border-radius: 99px; text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
   .pm-conta:empty { display: none; }
@@ -401,42 +407,46 @@
           </button>
         </div>
       </div>
-      <div class="convites">
-        <button type="button" class="convite" id="abrir-pm" aria-expanded="false" aria-controls="plataforma">
-          <b class="convite-num">05</b>
-          <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… (opcional) <em id="convite-pm-conta"></em></small></span>
-          <i class="seta" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="convite" id="abrir-exemplo" aria-expanded="false" aria-controls="relatorio">
-          <b class="convite-num convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></b>
-          <span class="convite-txt"><strong>Veja um exemplo de relatório</strong><small>Uma peça de cosméticos já analisada: nota, critérios e o que corrigir.</small></span>
-          <i class="seta" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="etapa plataforma hidden" id="plataforma">
-        <p class="etapa-tit"><b>05</b><span>Plataforma de marca</span><span class="opc">opcional</span><span class="pm-conta" id="pm-conta"></span></p>
-        <p class="pm-intro">O preenchimento é opcional. Responda só o que já tiver definido: isso deixa a análise mais precisa. Se o seu manual trouxer essas informações, preenchemos sozinhos ao ler o PDF.</p>
-        <div class="pm-grade">
-          <label class="caixa pm-campo"><span class="rot">Propósito</span><textarea id="pm-proposito" data-pm="proposito" rows="2" placeholder="Por que a marca existe, além de vender?"></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Missão</span><textarea id="pm-missao" data-pm="missao" rows="2" placeholder="O que a marca faz, para quem e como."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Visão</span><textarea id="pm-visao" data-pm="visao" rows="2" placeholder="Onde a marca quer chegar nos próximos anos."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Valores</span><textarea id="pm-valores" data-pm="valores" rows="2" placeholder="3 a 5 valores que guiam as decisões. Ex.: diversidade, ousadia, cuidado"></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Posicionamento</span><textarea id="pm-posicionamento" data-pm="posicionamento" rows="2" placeholder="Para [público], a [marca] é a [categoria] que [diferencial]."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Proposta de valor e diferencial</span><textarea id="pm-diferencial" data-pm="diferencial" rows="2" placeholder="O que só a sua marca entrega, e por que escolher ela."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Público-alvo e persona</span><textarea id="pm-persona" data-pm="persona" rows="2" placeholder="Quem é o cliente ideal: idade, estilo de vida, desejos, dores."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Personalidade</span><textarea id="pm-personalidade" data-pm="personalidade" rows="2" placeholder="Se a marca fosse uma pessoa, como ela seria?"></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Tom de voz: como fala</span><textarea id="pm-fala" data-pm="fala" rows="2" placeholder="Ex.: próxima, divertida, usa “você”, frases curtas"></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Tom de voz: como não fala</span><textarea id="pm-naofala" data-pm="naofala" rows="2" placeholder="Ex.: nada de gírias pesadas, jargão técnico ou exageros"></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Promessa da marca</span><textarea id="pm-promessa" data-pm="promessa" rows="2" placeholder="O compromisso que a marca faz com o cliente em toda interação."></textarea></label>
-          <label class="caixa pm-campo"><span class="rot">Território e atributos</span><textarea id="pm-territorio" data-pm="territorio" rows="2" placeholder="Universos, temas e atributos que a marca quer ocupar. Ex.: beleza real, autoestima, cor"></textarea></label>
-        </div>
-        <p class="pm-acoes"><button type="button" class="link-btn" id="pm-limpar">Limpar plataforma</button></p>
-      </div>
       <p class="apoio hidden" id="apoio-exemplo"><span class="exemplo-ativo">✅ Usando o manual de exemplo da <strong>Aurora Café</strong> <a href="/dados/manual-exemplo-aurora-cafe.md" target="_blank" rel="noopener">ver</a></span> <button type="button" class="link-btn" id="sair-exemplo">usar o meu manual</button></p>
       <p class="apoio hidden" id="apoio-cliente"><span class="exemplo-ativo">✅ Usando o manual salvo de <strong id="apoio-cliente-nome"></strong></span> <button type="button" class="link-btn" id="apoio-trocar">atualizar manual</button></p>
       <p class="status" id="status" aria-live="polite"></p>
       <div class="error" id="erro" role="alert"></div>
     </div>
+  </section>
+
+  <section class="convite-box convite-pm" id="bloco-pm">
+    <button type="button" class="convite-topo" id="abrir-pm" aria-expanded="false" aria-controls="plataforma">
+      <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… É opcional. <em id="convite-pm-conta"></em></small></span>
+      <i class="seta" aria-hidden="true"></i>
+    </button>
+    <div class="plataforma hidden" id="plataforma">
+      <span class="pm-conta hidden" id="pm-conta"></span>
+      <p class="pm-intro">Responda só o que já tiver definido. Se o seu manual trouxer essas informações, preenchemos sozinhos ao ler o PDF.</p>
+      <div class="pm-grade">
+        <label class="caixa pm-campo"><span class="rot">Propósito</span><textarea id="pm-proposito" data-pm="proposito" rows="2" placeholder="Por que a marca existe, além de vender?"></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Missão</span><textarea id="pm-missao" data-pm="missao" rows="2" placeholder="O que a marca faz, para quem e como."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Visão</span><textarea id="pm-visao" data-pm="visao" rows="2" placeholder="Onde a marca quer chegar nos próximos anos."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Valores</span><textarea id="pm-valores" data-pm="valores" rows="2" placeholder="3 a 5 valores que guiam as decisões. Ex.: diversidade, ousadia, cuidado"></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Posicionamento</span><textarea id="pm-posicionamento" data-pm="posicionamento" rows="2" placeholder="Para [público], a [marca] é a [categoria] que [diferencial]."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Proposta de valor e diferencial</span><textarea id="pm-diferencial" data-pm="diferencial" rows="2" placeholder="O que só a sua marca entrega, e por que escolher ela."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Público-alvo e persona</span><textarea id="pm-persona" data-pm="persona" rows="2" placeholder="Quem é o cliente ideal: idade, estilo de vida, desejos, dores."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Personalidade</span><textarea id="pm-personalidade" data-pm="personalidade" rows="2" placeholder="Se a marca fosse uma pessoa, como ela seria?"></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Tom de voz: como fala</span><textarea id="pm-fala" data-pm="fala" rows="2" placeholder="Ex.: próxima, divertida, usa “você”, frases curtas"></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Tom de voz: como não fala</span><textarea id="pm-naofala" data-pm="naofala" rows="2" placeholder="Ex.: nada de gírias pesadas, jargão técnico ou exageros"></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Promessa da marca</span><textarea id="pm-promessa" data-pm="promessa" rows="2" placeholder="O compromisso que a marca faz com o cliente em toda interação."></textarea></label>
+        <label class="caixa pm-campo"><span class="rot">Território e atributos</span><textarea id="pm-territorio" data-pm="territorio" rows="2" placeholder="Universos, temas e atributos que a marca quer ocupar. Ex.: beleza real, autoestima, cor"></textarea></label>
+      </div>
+      <p class="pm-acoes"><button type="button" class="link-btn" id="pm-limpar">Limpar plataforma</button></p>
+    </div>
+  </section>
+
+  <section class="convite-box convite-ex">
+    <button type="button" class="convite-topo" id="abrir-exemplo" aria-expanded="false" aria-controls="relatorio">
+      <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <span class="convite-txt"><strong>Veja um exemplo de relatório</strong><small>Uma peça de cosméticos já analisada: nota, critérios e o que corrigir.</small></span>
+      <i class="seta" aria-hidden="true"></i>
+    </button>
   </section>
 
   <section id="relatorio" aria-live="polite">
@@ -1323,7 +1333,7 @@
   function modoRelatorio(exemplo) {
     emExemplo = exemplo;
     $('relatorio').classList.toggle('hidden', exemplo && !exemploAberto);
-    $('abrir-exemplo').classList.toggle('hidden', !exemplo);
+    $('abrir-exemplo').closest('.convite-box').classList.toggle('hidden', !exemplo);
     $('abrir-exemplo').setAttribute('aria-expanded', String(exemplo && exemploAberto));
   }
   function mostrarExemplo() { modoRelatorio(true); renderizar(EXEMPLO, 'claude-sonnet-5-5', { tipo: 'imagem', nome: 'Ohmea 02.png', imagens: ['/assets/exemplo-ohmea.jpg'] }, true); }
