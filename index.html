@@ -51,7 +51,9 @@
   .btn-avulso, .btn-entrar, .btn-cadastro { white-space: nowrap; }
   @media (max-width: 720px) { .conta { gap: 8px; } .btn-avulso, .btn-cadastro { padding: 6px 10px; font-size: 11px; } .btn-entrar { font-size: 11px; } }
   .cad-avulso { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
-  .ola { font-size: 13px; color: var(--muted); }
+  .ola { font-size: 16px; color: var(--muted); }
+  .btn-sair-topo { border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: 600 12px 'Montserrat', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 6px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+  .btn-sair-topo:hover { border-color: var(--ink); }
   .ola strong { color: var(--ink); }
 
   /* Hero */
@@ -400,7 +402,7 @@
     </div>
     <div class="conta hidden" id="conta-logado">
       <span class="ola">Olá, <strong id="ola-nome"></strong></span>
-      <button type="button" class="btn-entrar" id="abrir-conta">Minha conta</button>
+      <button type="button" class="btn-sair-topo" id="topo-sair">Sair</button>
     </div>
   </header>
 
@@ -699,7 +701,7 @@
     if (modoAvulso) { $('analisar').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (acaoPendente) { acaoPendente = null; } }
   });
   $('avulso-criar').addEventListener('click', () => { modoAvulso = false; atualizarFonteManual(); irParaCadastro(); });
-  $('abrir-conta').addEventListener('click', () => abrirConta('entrar'));
+  $('topo-sair').addEventListener('click', () => $('cli-sair').click());
   $('apoio-trocar').addEventListener('click', () => abrirConta('atualizar'));
   $('dlg-fechar').addEventListener('click', () => dlg.close());
   dlg.addEventListener('close', () => { if (!cliente) { acaoPendente = null; $('cli-aviso').classList.add('hidden'); } });
