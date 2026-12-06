@@ -33,12 +33,13 @@ violada e a sugestão de correção.
 3. LÓGICA DE FUNCIONAMENTO
 ======================================================================
 
-Passo 1 — O usuário escolhe o manual de marca:
-          (a) o manual de exemplo da marca fictícia Aurora Café,
-          (b) o PDF de um manual real, ou
-          (c) as regras coladas como texto.
+Passo 1 — O usuário informa o nome da empresa e o manual de marca:
+          (a) anexa o PDF do manual (até 3 MB),
+          (b) usa o manual de exemplo da marca fictícia Aurora Café, ou
+          (c) entra com a conta da empresa (Entrar / Cadastre-se), que deixa
+              o manual salvo (PDF de até 100 MB ou regras coladas).
+          Opcionalmente escreve algumas linhas sobre a empresa.
 Passo 2 — O usuário envia a peça: imagem (JPG/PNG/WebP), PDF ou vídeo curto.
-          Opcionalmente informa o canal (feed, stories, impresso, vídeo...).
 Passo 3 — O navegador prepara os arquivos: reduz o tamanho das imagens e, no
           caso de vídeo, extrai automaticamente 6 quadros distribuídos ao longo
           do vídeo (o último quadro perto do fim, onde costuma estar a
@@ -50,8 +51,10 @@ Passo 4 — O servidor monta a requisição para o modelo de IA com:
 Passo 5 — O modelo compara a peça com o manual critério por critério e é
           obrigado a responder por meio de uma ferramenta (tool) com formato
           JSON fixo, o que garante um relatório sempre estruturado.
-Passo 6 — O site exibe o relatório: nota, veredito, critérios, problemas
-          ordenados por gravidade, pontos fortes e limitações da análise.
+Passo 6 — O site exibe o relatório enxuto logo abaixo do formulário: nota,
+          veredito e resumo, critérios com nota, até 5 problemas ordenados por
+          gravidade (com a regra do manual e como corrigir) e uma nota curta
+          de limitações.
 
 ======================================================================
 4. CONSTRUÇÃO TÉCNICA
