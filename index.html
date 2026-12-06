@@ -384,7 +384,20 @@
     footer { flex-direction: column; align-items: flex-start; }
   }
   #relatorio-titulo b { font-weight: 700; }
+  html.pre-logado body { visibility: hidden; }
 </style>
+<script>
+  // Com sessão guardada, já pinta a página nas cores do cliente (sem passar pela home roxa)
+  try {
+    var s = JSON.parse(localStorage.getItem('am-sessao') || 'null');
+    if (s && s.nome) {
+      document.documentElement.classList.add('pre-logado');
+      var t = JSON.parse(localStorage.getItem('am-tema') || 'null');
+      if (t && t.nome === s.nome && t.vars) for (var k in t.vars) document.documentElement.style.setProperty(k, t.vars[k]);
+    }
+  } catch (e) { /* ignora */ }
+  setTimeout(function () { document.documentElement.classList.remove('pre-logado'); }, 3000);
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -643,6 +656,7 @@
   const LIMITE_PAYLOAD = 4_200_000; // caracteres (limite da hospedagem ~4,5 MB)
   let arquivoManual = null;
   let arquivoPeca = null;
+  let restaurandoSessao = false; // recarregou a página com sessão guardada: confirmando no servidor
   let modoAvulso = false; // aba "Usar sem cadastro": usa a ferramenta sem conta, sem salvar nada
   let analiseAberta = null, histTodas = false; // histórico de análises da conta
   let tituloRelatorio = 'Relatório detalhado';
@@ -659,14 +673,17 @@
       : usarExemplo ? '✅ Manual de exemplo (Aurora Café)'
       : arquivoManual ? '📄 ' + arquivoManual.name + ' (' + mb(arquivoManual.size) + ')' : '';
     $('drop-manual').classList.toggle('ok', !!$('nome-manual').textContent);
-    $('conta-deslogado').classList.toggle('hidden', temCliente);
-    $('conta-logado').classList.toggle('hidden', !temCliente);
-    // Com a conta aberta, o topo dá boas-vindas ao cliente (nas cores da marca, quando houver)
-    document.body.classList.toggle('logado', temCliente);
-    $('hero-sub').classList.toggle('hidden', !temCliente);
-    $('hero-titulo').innerHTML = temCliente
-      ? 'Olá, <span class="nome-cliente">' + esc(cliente.nome) + '</span>, seja <span style="white-space:nowrap">bem-vinda</span>.'
-      : 'Seu analista de branding e design a um&nbsp;clique.';
+    // Enquanto a sessão guardada é confirmada, o topo continua mostrando o ambiente do cliente
+    if (temCliente || !restaurandoSessao) {
+      $('conta-deslogado').classList.toggle('hidden', temCliente);
+      $('conta-logado').classList.toggle('hidden', !temCliente);
+      // Com a conta aberta, o topo dá boas-vindas ao cliente (nas cores da marca, quando houver)
+      document.body.classList.toggle('logado', temCliente);
+      $('hero-sub').classList.toggle('hidden', !temCliente);
+      $('hero-titulo').innerHTML = temCliente
+        ? 'Olá, <span class="nome-cliente">' + esc(cliente.nome) + '</span>, seja <span style="white-space:nowrap">bem-vinda</span>.'
+        : 'Seu analista de branding e design a um&nbsp;clique.';
+    }
     if (temCliente) {
       $('ola-nome').textContent = cliente.nome;
       $('apoio-cliente-nome').textContent = cliente.nome;
@@ -677,10 +694,11 @@
     // Etapa 01: sem conta é o próprio cadastro; com conta, mostra os dados da empresa
     // Na aba "Usar sem cadastro", a etapa 01 é só o formulário da empresa (nada é salvo)
     const avulso = !temCliente && modoAvulso;
-    $('etapa1-tit').textContent = temCliente || avulso ? 'Sua empresa' : 'Cadastre-se';
-    $('empresa').readOnly = temCliente;
-    $('cad-senha-caixa').classList.toggle('hidden', temCliente || avulso);
-    $('cad-acoes').classList.toggle('hidden', temCliente || avulso);
+    const contaNaTela = temCliente || restaurandoSessao;
+    $('etapa1-tit').textContent = contaNaTela || avulso ? 'Sua empresa' : 'Cadastre-se';
+    $('empresa').readOnly = contaNaTela;
+    $('cad-senha-caixa').classList.toggle('hidden', contaNaTela || avulso);
+    $('cad-acoes').classList.toggle('hidden', contaNaTela || avulso);
     $('cad-avulso').classList.toggle('hidden', !avulso);
     $('usar-avulso').setAttribute('aria-pressed', String(avulso));
     $('usar-avulso').textContent = avulso ? 'Sem cadastro ✓' : 'Usar sem cadastro';
@@ -1199,12 +1217,24 @@
     let s = null;
     try { s = JSON.parse(lembrar('am-sessao') || 'null'); } catch (_) { /* ignora */ }
     if (!s || !s.nome || !s.sessao) return;
+    // Enquanto confirma a sessão, a página já mostra o ambiente do cliente (cores e saudação guardadas)
+    const tema = (() => { try { return JSON.parse(lembrar('am-tema') || 'null'); } catch (_) { return null; } })();
+    if (tema && tema.nome === s.nome) document.body.classList.add('com-marca');
+    document.body.classList.add('logado');
+    $('hero-sub').classList.remove('hidden');
+    $('hero-titulo').innerHTML = 'Olá, <span class="nome-cliente">' + esc(s.nome) + '</span>, seja <span style="white-space:nowrap">bem-vinda</span>.';
+    $('conta-deslogado').classList.add('hidden'); $('conta-logado').classList.remove('hidden'); $('ola-nome').textContent = s.nome;
+    restaurandoSessao = true;
+    $('empresa').value = s.nome; atualizarFonteManual();
+    document.documentElement.classList.remove('pre-logado');
     try {
       const dados = await chamarClientes({ acao: 'entrar', nome: s.nome, senha: s.sessao });
+      restaurandoSessao = false;
       aposEntrar(dados, s.sessao);
       garantirLogoOficial();
     } catch (e) {
-      try { localStorage.removeItem('am-sessao'); } catch (_) { /* ignora */ }
+      try { localStorage.removeItem('am-sessao'); localStorage.removeItem('am-tema'); } catch (_) { /* ignora */ }
+      restaurandoSessao = false; aplicarCores(null); atualizarFonteManual();
     }
   })();
   // Enter no nome ou na senha também envia (entrar ou criar conta)
@@ -1296,7 +1326,7 @@
     CORES_PADRAO.forEach((v) => raiz.removeProperty(v));
     document.body.classList.remove('com-marca');
     const hex = /^#[0-9a-f]{6}$/i;
-    if (!cores || !hex.test(cores.principal || '')) return;
+    if (!cores || !hex.test(cores.principal || '')) { if (!cliente) { try { localStorage.removeItem('am-tema'); } catch (_) { /* ignora */ } } return; }
     // Principal: escurece até o texto branco da faixa ficar legível
     let principal = cores.principal;
     for (let i = 0; i < 8 && contraste(principal, '#FFFFFF') < 4.5; i++) principal = misturar(principal, '#000000', 0.15);
@@ -1307,6 +1337,7 @@
     raiz.setProperty('--lima', destaque);
     raiz.setProperty('--soft', misturar(cores.principal, '#FFFFFF', 0.93));
     document.body.classList.add('com-marca');
+    if (cliente) guardar('am-tema', JSON.stringify({ nome: cliente.nome, vars: { '--roxo': principal, '--lima': destaque, '--soft': misturar(cores.principal, '#FFFFFF', 0.93) } }));
   }
   // Contas antigas: busca a plataforma e as cores no manual já salvo (uma vez; leva alguns segundos)
   // Correção única por conta: relê o manual salvo e regrava a plataforma só com os dados desta empresa
