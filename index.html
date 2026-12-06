@@ -1022,6 +1022,10 @@
       try { localStorage.removeItem('am-sessao'); } catch (_) { /* ignora */ }
     }
   })();
+  // Enter no nome ou na senha também envia (entrar ou criar conta)
+  ['cli-nome', 'cli-senha'].forEach((id) => $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!$('cli-enviar').disabled) $('cli-enviar').click(); }
+  }));
   const ultimo = lembrar('am-cliente');
   if (ultimo) $('cli-nome').value = ultimo;
 
