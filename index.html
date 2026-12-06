@@ -266,6 +266,7 @@
   .r-peca .quadros img { aspect-ratio: 16 / 9; object-fit: cover; }
   .r-peca .meta { margin-top: 8px; font-size: 12px; overflow-wrap: anywhere; }
   .r-grid .r-card { padding: 16px 20px; margin-bottom: 12px; }
+  .cuidado-intro { margin: -4px 0 10px; font-size: 13.5px; color: var(--muted); }
   .r-grid .r-topo { grid-template-columns: 96px 1fr; gap: 18px; }
   .r-grid .score { width: 96px; height: 96px; }
   .r-grid .score-inner { width: 76px; height: 76px; }
@@ -1589,6 +1590,15 @@
             ${p.regra_do_manual ? `<p class="regra">Regra: ${esc(p.regra_do_manual)}</p>` : ''}
           </div>`).join('') : '<p style="margin:0">Nada a corrigir. A peça está dentro da marca. 🎉</p>'}
       </div>
+      ${(r.pontos_de_cuidado || []).length ? `<div class="r-card r-cuidado">
+        <p class="r-tit">Pontos de cuidado (${r.pontos_de_cuidado.length})</p>
+        <p class="cuidado-intro">Está dentro da marca, mas pode melhorar.</p>
+        ${r.pontos_de_cuidado.slice(0, 3).map((p) => `
+          <div class="prob" style="--c:#2F7FD1">
+            <p class="d"><span class="pill" style="background:#E3EEFB;color:#1E5FA8">cuidado</span> <span>${esc(p.descricao)}</span></p>
+            <p class="c">→ ${esc(p.recomendacao)}</p>
+          </div>`).join('')}
+      </div>` : ''}
       <p class="r-nota">${r.limitacoes ? esc(r.limitacoes) + ' ' : ''}Análise automática: confira antes de decidir.</p>
       </div>
       </div>

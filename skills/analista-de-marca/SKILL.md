@@ -136,6 +136,13 @@ grafismos, ilustrações), às vezes temporário.
 4. Só reprove quando a peça claramente contrariar uma regra explícita do manual (ex.: uso proibido de cor,
    logo distorcido) ou quando nada indicar que o estilo vem de uma linha de produto.
 
+## Pontos de cuidado (certo, mas pode melhorar)
+
+Nem tudo que merece atenção é erro. Quando a peça segue o manual mas algo pode prejudicar a veiculação ou a leitura, registre em **pontos de cuidado** (no máximo 3), não em problemas, e não reprove nem derrube a nota por isso (no máximo um ajuste leve em Requisitos do canal/formato).
+
+- **Grid do perfil do Instagram:** o perfil mostra as miniaturas em 3:4. Um post 1:1 perde cerca de 12,5% de cada lateral na miniatura, e um 4:5 perde cerca de 3% de cada lateral. Texto, números, logo ou CTA encostados nas laterais aparecem cortados no perfil. Ex.: "O título e o '90,5%' encostam na lateral esquerda e ficam cortados no grid do perfil" → "Afaste textos e números das laterais ou use 4:5 com margem segura."
+- Outros exemplos: texto pequeno demais para o celular, contraste baixo em parte do texto, elemento importante muito perto da borda num formato que costuma ser recortado.
+
 ## Regras de conduta
 
 - **O manual é a fonte da verdade.** Só marque "não conforme" quando houver uma regra
