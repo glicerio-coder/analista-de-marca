@@ -703,7 +703,10 @@
   $('apoio-trocar').addEventListener('click', () => abrirConta('atualizar'));
   $('dlg-fechar').addEventListener('click', () => dlg.close());
   dlg.addEventListener('close', () => { if (!cliente) { acaoPendente = null; $('cli-aviso').classList.add('hidden'); } });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  // Só fecha clicando no fundo se o clique COMEÇOU no fundo (arrastar para selecionar texto e soltar fora não fecha)
+  let cliqueNoFundo = false;
+  dlg.addEventListener('mousedown', (e) => { cliqueNoFundo = e.target === dlg; });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && cliqueNoFundo) dlg.close(); cliqueNoFundo = false; });
 
   // Para usar a ferramenta é preciso ter conta (basta nome e senha). Sem login, a home, os boxes e o exemplo
   // continuam visíveis; ao tentar subir arquivo ou analisar, abre o cadastro e, depois de entrar, segue de onde parou.
