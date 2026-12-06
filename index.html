@@ -132,6 +132,20 @@
   .btn-analisar:disabled { cursor: progress; opacity: .75; }
   .btn-analisar .play { width: 58px; height: 64px; align-self: center; color: var(--lima); }
   .btn-analisar .spinner { align-self: center; width: 46px; height: 46px; border: 4px solid var(--lima); border-top-color: transparent; }
+  .historico { margin-top: 18px; background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 20px 24px 18px; }
+  .historico.hidden { display: none; }
+  .hist-topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .hist-topo h2 { margin: 0; font: 700 clamp(16px, 1.6vw, 19px) 'Montserrat', sans-serif; }
+  .hist-topo h2 span { color: var(--roxo); }
+  .hist-conta { font-size: 13px; color: var(--muted); }
+  .hist-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .hist-item { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: var(--soft); border: 1.5px solid transparent; border-radius: 12px; padding: 10px; cursor: pointer; font: inherit; color: inherit; }
+  .hist-item:hover, .hist-item[aria-current="true"] { border-color: var(--roxo); background: #fff; }
+  .hist-nota { flex: none; width: 46px; height: 46px; border-radius: 99px; display: grid; place-items: center; font: 800 16px 'Montserrat', sans-serif; color: #fff; }
+  .hist-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hist-txt strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-txt small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hist-mais { margin-top: 10px; font-size: 13.5px; }
   .convite-box { margin-top: 18px; border-radius: 16px; overflow: hidden; }
   .convite-topo { width: 100%; display: flex; align-items: center; gap: 18px; text-align: left; padding: 22px 28px; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
   .convite-ic { flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 99px; }
@@ -466,6 +480,12 @@
     </div>
   </section>
 
+  <section class="historico hidden" id="historico" aria-labelledby="hist-tit">
+    <div class="hist-topo"><h2 id="hist-tit">Análises anteriores <span id="hist-cliente"></span></h2><span class="hist-conta" id="hist-conta"></span></div>
+    <ul class="hist-lista" id="hist-lista"></ul>
+    <button type="button" class="link-btn hidden" id="hist-mais">Ver todas</button>
+  </section>
+
   <section class="convite-box convite-pm" id="bloco-pm">
     <button type="button" class="convite-topo" id="abrir-pm" aria-expanded="false" aria-controls="plataforma">
       <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
@@ -613,6 +633,7 @@
   const LIMITE_PAYLOAD = 4_200_000; // caracteres (limite da hospedagem ~4,5 MB)
   let arquivoManual = null;
   let arquivoPeca = null;
+  let analiseAberta = null, histTodas = false; // histórico de análises da conta
   let tituloRelatorio = 'Relatório detalhado';
   let usarExemplo = false;     // manual de exemplo (Aurora Café), para testar sem ter um manual
 
@@ -641,6 +662,7 @@
       $('empresa').value = cliente.nome;
       if (cliente.marca && cliente.marca.sobre && !$('sobre-empresa').value.trim()) $('sobre-empresa').value = cliente.marca.sobre;
     }
+    renderHistorico();
     // Etapa 01: sem conta é o próprio cadastro; com conta, mostra os dados da empresa
     $('etapa1-tit').textContent = temCliente ? 'Sua empresa' : 'Cadastre-se';
     $('empresa').readOnly = temCliente;
@@ -1053,7 +1075,7 @@
   }
 
   $('cli-cancelar').addEventListener('click', () => cliModoNovo('entrar'));
-  $('cli-sair').addEventListener('click', () => { cliente = null; try { localStorage.removeItem('am-sessao'); localStorage.removeItem('am-plataforma'); } catch (_) {} limparDadosEmpresa(); $('empresa').value = ''; aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
+  $('cli-sair').addEventListener('click', () => { cliente = null; try { localStorage.removeItem('am-sessao'); localStorage.removeItem('am-plataforma'); } catch (_) {} limparDadosEmpresa(); limparAnalise(); $('empresa').value = ''; aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
 
   // Confere o manual do formulário antes de qualquer envio
   function dadosDaMarca() {
@@ -1129,8 +1151,10 @@
   function aposEntrar(dados, senha) {
     if (dados.cliente.sessao) { senha = dados.cliente.sessao; guardar('am-sessao', JSON.stringify({ nome: dados.cliente.nome, sessao: senha })); }
     // Entrou numa conta: o formulário começa limpo e só recebe os dados DESTA empresa
+    if (cliente && cliente.nome.toLowerCase() !== String(dados.cliente.nome).toLowerCase()) limparAnalise();
     limparDadosEmpresa();
-    cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
+    cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos, analises: dados.cliente.analises || [] };
+    histTodas = false;
     if (cliente.marca.segmento) $('segmento').value = cliente.marca.segmento;
     if (cliente.marca.sobre) $('sobre-empresa').value = cliente.marca.sobre;
     if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
@@ -1379,6 +1403,81 @@
     return p;
   }
 
+  // Ao trocar de conta (ou sair), a peça, o tipo, os detalhes e o relatório do cliente anterior saem da tela
+  function limparAnalise() {
+    arquivoPeca = null; $('arq-peca').value = '';
+    $('nome-peca').textContent = ''; $('preview').innerHTML = ''; $('drop-peca').classList.remove('ok');
+    $('tipo-peca').value = ''; $('detalhe-peca').value = ''; $('tipo-peca').closest('.campo-tipo').classList.remove('falta');
+    tituloRelatorio = 'Relatório detalhado'; analiseAberta = null;
+    erro(''); status('');
+    exemploAberto = false; mostrarExemplo();
+  }
+
+  // ---------- Histórico de análises da conta ----------
+  const corVeredHist = (v, n) => v === 'Aprovada' ? 'var(--ok)' : v === 'Reprovada' ? 'var(--bad)' : v ? 'var(--warn)' : corNota(n / 10);
+  function renderHistorico() {
+    const lista = (cliente && cliente.analises) || [];
+    $('historico').classList.toggle('hidden', !lista.length);
+    if (!lista.length) return;
+    $('hist-cliente').textContent = 'de ' + cliente.nome;
+    $('hist-conta').textContent = lista.length === 1 ? '1 análise' : lista.length + ' análises';
+    const mostrar = histTodas ? lista : lista.slice(0, 6);
+    $('hist-lista').innerHTML = mostrar.map((a) => {
+      const d = new Date(a.data);
+      const quando = isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const titulo = (a.titulo || 'Relatório').replace(/^Relatório detalhado:\s*/, '');
+      return `<li><button type="button" class="hist-item" data-id="${esc(a.id)}"${analiseAberta === a.id ? ' aria-current="true"' : ''}>
+        <span class="hist-nota" style="background:${corVeredHist(a.veredito, a.nota)}">${esc(a.nota)}</span>
+        <span class="hist-txt"><strong>${esc(titulo)}</strong><small>${esc(a.veredito || '')}${a.nomePeca ? ' · ' + esc(a.nomePeca) : ''}</small><small>${esc(quando)}</small></span>
+      </button></li>`;
+    }).join('');
+    $('hist-mais').classList.toggle('hidden', lista.length <= 6);
+    $('hist-mais').textContent = histTodas ? 'Mostrar menos' : 'Ver todas (' + lista.length + ')';
+  }
+  $('hist-mais').addEventListener('click', () => { histTodas = !histTodas; renderHistorico(); });
+  $('hist-lista').addEventListener('click', async (e) => {
+    const b = e.target.closest('.hist-item'); if (!b || !cliente) return;
+    const quem = cliente; const id = b.dataset.id;
+    b.disabled = true; status('Abrindo a análise…');
+    try {
+      const { analise } = await chamarClientes({ acao: 'abrir-analise', nome: quem.nome, senha: quem.senha, id });
+      if (cliente !== quem) return;
+      analiseAberta = id;
+      tituloRelatorio = analise.titulo || 'Relatório detalhado';
+      modoRelatorio(false);
+      renderizar(analise.relatorio, analise.modelo, analise.previa);
+      renderHistorico();
+      $('relatorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      status('');
+    } catch (err) { status(''); erro(err.message); }
+    finally { b.disabled = false; }
+  });
+  // Miniaturas leves para guardar junto com o relatório
+  function miniatura(src, lado) {
+    return new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        try { ok(c.toDataURL('image/jpeg', 0.75)); } catch (_) { ok(null); }
+      };
+      img.onerror = () => ok(null);
+      img.src = src;
+    });
+  }
+  async function guardarAnalise(relatorio, modelo, previa, tipoPeca, detalhePeca) {
+    if (!cliente) return;
+    const quem = cliente;
+    try {
+      const imagens = (await Promise.all(((previa && previa.imagens) || []).slice(0, 4).map((src, i) => miniatura(src, i ? 360 : 720)))).filter(Boolean);
+      const r = await chamarClientes({ acao: 'salvar-analise', nome: quem.nome, senha: quem.senha, analise: { relatorio, modelo, titulo: tituloRelatorio, tipoPeca, detalhePeca, previa: { tipo: previa && previa.tipo, nome: previa && previa.nome, imagens } } });
+      if (cliente !== quem) return;
+      cliente.analises = r.analises; analiseAberta = r.item && r.item.id;
+      renderHistorico();
+    } catch (e) { console.warn('Análise não guardada no histórico:', e); }
+  }
+
   // ---------- Análise ----------
   $('btn-analisar').addEventListener('click', async () => {
     erro('');
@@ -1415,6 +1514,7 @@
       if (!resp.ok) throw new Error(dados.erro || 'Erro na análise.');
       renderizar(dados.relatorio, dados.modelo, previa);
       status('');
+      guardarAnalise(dados.relatorio, dados.modelo, previa, tipoPeca, detalhePeca);
     } catch (e) {
       erro(e.message); status('');
       if ($('resultado').textContent.trim() === 'Analisando a peça…') mostrarExemplo();
