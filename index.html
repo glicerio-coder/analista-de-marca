@@ -923,7 +923,7 @@
   }
 
   $('cli-cancelar').addEventListener('click', () => cliModoNovo('entrar'));
-  $('cli-sair').addEventListener('click', () => { cliente = null; aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
+  $('cli-sair').addEventListener('click', () => { cliente = null; try { localStorage.removeItem('am-sessao'); } catch (_) {} aplicarCores(null); $('cli-senha').value = ''; cliModoNovo('entrar'); dlg.close(); });
 
   // Confere o manual do formulário antes de qualquer envio
   function dadosDaMarca() {
@@ -978,16 +978,7 @@
           : 'Salvando as regras…');
       }
       const dados = await chamarClientes(corpo);
-      cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
-      if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
-      if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
-      guardarLeituraNaConta();
-      if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
-      // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
-      const doManual = dados.cliente.plataformaDoManual || {};
-      preencherPlataforma(doManual, true);
-      preencherPlataforma(dados.cliente.plataforma || {}, false);
-      if (Object.keys(dadosPlataforma()).length) salvarPlataforma(); // leva para a conta o que já estava digitado
+      aposEntrar(dados, senha);
       if (cliModo === 'cadastrar') ['segmento', 'publico', 'personalidade', 'concorrentes', 'site', 'email'].forEach((c) => { $('cm-' + c).value = ''; });
       guardar('am-cliente', cliente.nome);
       const pdfLocal = (corpo.manual && corpo.manual.tipo === 'pdf-enviado') ? cliArquivo : null;
@@ -1003,6 +994,34 @@
       btn.disabled = false; if (btn.textContent.endsWith('…')) btn.textContent = rotulo;
     }
   });
+  // Depois de entrar (ou ao recarregar a página com a sessão guardada): abre a conta na tela.
+  // O navegador guarda só um token de sessão (30 dias), nunca a senha.
+  function aposEntrar(dados, senha) {
+    if (dados.cliente.sessao) { senha = dados.cliente.sessao; guardar('am-sessao', JSON.stringify({ nome: dados.cliente.nome, sessao: senha })); }
+    cliente = { nome: dados.cliente.nome, senha, manual: dados.cliente.manual, marca: dados.cliente.marca || (cliente && cliente.marca) || {}, regras: dados.cliente.regras || (cliente && cliente.regras), logos: dados.cliente.logos };
+    if (cliente.marca.segmento && !$('segmento').value.trim()) $('segmento').value = cliente.marca.segmento;
+    if (dados.cliente.cores && dados.cliente.cores.principal) aplicarCores(dados.cliente.cores);
+    guardarLeituraNaConta();
+    if (!(dados.cliente.cores && dados.cliente.cores.principal) && dados.cliente.temManual) completarMarca();
+    // Plataforma: o que veio do manual fica marcado; o salvo na conta preenche os campos vazios
+    const doManual = dados.cliente.plataformaDoManual || {};
+    preencherPlataforma(doManual, true);
+    preencherPlataforma(dados.cliente.plataforma || {}, false);
+    if (Object.keys(dadosPlataforma()).length) salvarPlataforma(); // leva para a conta o que já estava digitado
+    atualizarFonteManual(); cliAtualizarTela();
+  }
+  (async () => {
+    let s = null;
+    try { s = JSON.parse(lembrar('am-sessao') || 'null'); } catch (_) { /* ignora */ }
+    if (!s || !s.nome || !s.sessao) return;
+    try {
+      const dados = await chamarClientes({ acao: 'entrar', nome: s.nome, senha: s.sessao });
+      aposEntrar(dados, s.sessao);
+      garantirLogoOficial();
+    } catch (e) {
+      try { localStorage.removeItem('am-sessao'); } catch (_) { /* ignora */ }
+    }
+  })();
   const ultimo = lembrar('am-cliente');
   if (ultimo) $('cli-nome').value = ultimo;
 
