@@ -181,7 +181,8 @@
   .convite-ex.hidden { display: none; }
   /* Imagem que acompanha cada faixa: metade da altura da faixa de abertura (hero) */
   .convite-img { flex: none; align-self: stretch; position: relative; overflow: hidden; width: clamp(220px, 34%, 420px); height: clamp(160px, 21vw, 220px); margin: -22px -28px -22px 6px; }
-  .ilu-pm { background: linear-gradient(135deg, var(--roxo) 0%, color-mix(in srgb, var(--roxo) 70%, #000) 100%); }
+  .ilu-pm { background: #EFE6D6; }
+  .ilu-pm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
   .ilu-card { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.18); padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; font: 700 11px 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
   .ilu-card i { display: block; height: 6px; border-radius: 9px; background: #E3E7F0; width: 120px; }
   .ilu-card i.curta { width: 80px; }
@@ -207,7 +208,7 @@
   @media (max-width: 720px) {
     .convite-topo { flex-wrap: wrap; }
     .convite-img { order: -1; width: calc(100% + 36px); height: 150px; margin: -18px -18px 4px; }
-    .ilu-c2 { display: none; } .ilu-c1 { left: 8%; top: 12%; } .ilu-c3 { left: auto; right: 8%; bottom: 12%; }
+    .ilu-ex::after { display: none; }
   }
   @media (max-width: 720px) { .convite-topo { padding: 18px; gap: 14px; } .convite-pm .plataforma { padding: 0 16px 18px; } }
   .plataforma .etapa-tit .opc { text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
@@ -519,11 +520,7 @@
       <span class="convite-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <span class="convite-txt"><strong>Quer uma análise ainda mais precisa?</strong><small>Preencha a plataforma de marca: propósito, valores, tom de voz… É opcional.</small></span>
       <i class="seta" aria-hidden="true"></i>
-      <span class="convite-img ilu-pm" aria-hidden="true">
-        <span class="ilu-card ilu-c1"><b>Propósito</b><i></i><i class="curta"></i></span>
-        <span class="ilu-card ilu-c2"><b>Valores</b><span class="ilu-chips"><u>cuidado</u><u>ousadia</u><u>afeto</u></span></span>
-        <span class="ilu-card ilu-c3"><b>Tom de voz</b><span class="ilu-aa">Aa</span><span class="ilu-cores"><s></s><s></s><s></s></span></span>
-      </span>
+      <span class="convite-img ilu-pm" aria-hidden="true"><img src="/assets/plataforma-convite.jpg" alt="" loading="lazy"></span>
     </button>
     <div class="plataforma hidden" id="plataforma">
       <span class="pm-conta hidden" id="pm-conta"></span>
