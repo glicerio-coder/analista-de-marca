@@ -6,7 +6,7 @@ const clientes = require('../lib/clientes');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST.' });
-  const { acao, nome, senha, manual, logos, caminho, nomeArquivo, marca, plataforma, regras, tamanho, cores, analise, id } = req.body || {};
+  const { acao, nome, senha, manual, logos, caminho, nomeArquivo, marca, plataforma, regras, tamanho, cores, analise, id, ids, minis } = req.body || {};
   try {
     if (acao === 'cadastrar') {
       return res.status(201).json({ cliente: await clientes.cadastrar({ nome, senha, manual, logos, marca, plataforma }) });
@@ -19,6 +19,12 @@ module.exports = async function handler(req, res) {
     }
     if (acao === 'salvar-analise') {
       return res.status(200).json(await clientes.salvarAnalise({ nome, senha, analise }));
+    }
+    if (acao === 'miniaturas') {
+      return res.status(200).json(await clientes.miniaturasAnalises({ nome, senha, ids }));
+    }
+    if (acao === 'guardar-miniaturas') {
+      return res.status(200).json(await clientes.guardarMiniaturas({ nome, senha, minis }));
     }
     if (acao === 'abrir-analise') {
       return res.status(200).json(await clientes.abrirAnalise({ nome, senha, id: String(id || '') }));

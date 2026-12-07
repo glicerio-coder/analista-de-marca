@@ -149,6 +149,11 @@
   .hist-item { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: var(--soft); border: 1.5px solid transparent; border-radius: 12px; padding: 10px; cursor: pointer; font: inherit; color: inherit; }
   .hist-item:hover, .hist-item[aria-current="true"] { border-color: var(--roxo); background: #fff; }
   .hist-nota { flex: none; width: 46px; height: 46px; border-radius: 99px; display: grid; place-items: center; font: 800 16px 'Montserrat', sans-serif; color: #fff; }
+  .hist-thumb { flex: none; position: relative; width: 64px; height: 64px; }
+  .hist-thumb .img { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: #E3E7F0; display: block; box-shadow: 0 1px 3px rgba(20,40,90,.15); }
+  .hist-thumb .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hist-thumb .hist-nota { position: absolute; right: -8px; bottom: -6px; width: 30px; height: 30px; font-size: 11.5px; border: 2px solid #fff; }
+  .hist-item { padding: 10px 14px 10px 10px; }
   .hist-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .hist-txt strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hist-txt small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1484,12 +1489,31 @@
       const quando = isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       const titulo = (a.titulo || 'Relatório').replace(/^Relatório detalhado:\s*/, '');
       return `<li><button type="button" class="hist-item" data-id="${esc(a.id)}"${analiseAberta === a.id ? ' aria-current="true"' : ''}>
-        <span class="hist-nota" style="background:${corVeredHist(a.veredito, a.nota)}">${esc(a.nota)}</span>
+        <span class="hist-thumb"><span class="img">${a.mini ? `<img src="${esc(a.mini)}" alt="" loading="lazy">` : ''}</span><span class="hist-nota" style="background:${corVeredHist(a.veredito, a.nota)}">${esc(a.nota)}</span></span>
         <span class="hist-txt"><strong>${esc(titulo)}</strong><small>${esc(a.veredito || '')}${a.nomePeca ? ' · ' + esc(a.nomePeca) : ''}</small><small>${esc(quando)}</small></span>
       </button></li>`;
     }).join('');
+    buscarMiniaturas(mostrar);
     $('hist-mais').classList.toggle('hidden', lista.length <= 6);
     $('hist-mais').textContent = histTodas ? 'Mostrar menos' : 'Ver todas (' + lista.length + ')';
+  }
+  // Análises antigas sem miniatura: busca a imagem guardada, reduz no navegador e guarda no índice da conta
+  const miniPedida = new Set();
+  async function buscarMiniaturas(itens) {
+    if (!cliente) return;
+    const faltam = itens.filter((a) => !a.mini && !miniPedida.has(a.id)).map((a) => a.id);
+    if (!faltam.length) return;
+    faltam.forEach((id) => miniPedida.add(id));
+    const quem = cliente;
+    try {
+      const { miniaturas } = await chamarClientes({ acao: 'miniaturas', nome: quem.nome, senha: quem.senha, ids: faltam });
+      const minis = {};
+      await Promise.all(Object.entries(miniaturas || {}).map(async ([id, src]) => { const m = await miniatura(src, 160, 0.7); if (m) minis[id] = m; }));
+      if (cliente !== quem || !Object.keys(minis).length) return;
+      (cliente.analises || []).forEach((a) => { if (minis[a.id]) a.mini = minis[a.id]; });
+      renderHistorico();
+      chamarClientes({ acao: 'guardar-miniaturas', nome: quem.nome, senha: quem.senha, minis }).catch(() => {});
+    } catch (e) { console.warn('Miniaturas não carregadas:', e); }
   }
   $('hist-mais').addEventListener('click', () => { histTodas = !histTodas; renderHistorico(); });
   $('hist-lista').addEventListener('click', async (e) => {
@@ -1510,14 +1534,14 @@
     finally { b.disabled = false; }
   });
   // Miniaturas leves para guardar junto com o relatório
-  function miniatura(src, lado) {
+  function miniatura(src, lado, q) {
     return new Promise((ok) => {
       const img = new Image();
       img.onload = () => {
         const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        try { ok(c.toDataURL('image/jpeg', 0.75)); } catch (_) { ok(null); }
+        try { ok(c.toDataURL('image/jpeg', q || 0.75)); } catch (_) { ok(null); }
       };
       img.onerror = () => ok(null);
       img.src = src;
@@ -1528,7 +1552,8 @@
     const quem = cliente;
     try {
       const imagens = (await Promise.all(((previa && previa.imagens) || []).slice(0, 4).map((src, i) => miniatura(src, i ? 360 : 720)))).filter(Boolean);
-      const r = await chamarClientes({ acao: 'salvar-analise', nome: quem.nome, senha: quem.senha, analise: { relatorio, modelo, titulo: tituloRelatorio, tipoPeca, detalhePeca, previa: { tipo: previa && previa.tipo, nome: previa && previa.nome, imagens } } });
+      const mini = imagens[0] ? await miniatura(imagens[0], 160, 0.7) : '';
+      const r = await chamarClientes({ acao: 'salvar-analise', nome: quem.nome, senha: quem.senha, analise: { relatorio, modelo, mini, titulo: tituloRelatorio, tipoPeca, detalhePeca, previa: { tipo: previa && previa.tipo, nome: previa && previa.nome, imagens } } });
       if (cliente !== quem) return;
       cliente.analises = r.analises; analiseAberta = r.item && r.item.id;
       renderHistorico();
