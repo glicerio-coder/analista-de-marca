@@ -198,7 +198,6 @@
   .ilu-cores s:nth-child(2) { background: var(--lima); }
   .ilu-cores s:nth-child(3) { background: var(--escuro); }
   .ilu-ex img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
-  .ilu-ex::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--lima) 0%, transparent 16%); }
   .ilu-nota { position: absolute; z-index: 1; right: 14px; top: 14px; background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 12px; font: 600 12px 'Inter', sans-serif; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); line-height: 1.1; }
   .ilu-nota b { font: 800 26px 'Montserrat', sans-serif; color: var(--ok); }
   .ilu-nota small { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-top: 3px; color: var(--ok); }
@@ -208,7 +207,7 @@
   @media (max-width: 720px) {
     .convite-topo { flex-wrap: wrap; }
     .convite-img { order: -1; width: calc(100% + 36px); height: 150px; margin: -18px -18px 4px; }
-    .ilu-ex::after { display: none; }
+
   }
   @media (max-width: 720px) { .convite-topo { padding: 18px; gap: 14px; } .convite-pm .plataforma { padding: 0 16px 18px; } }
   .plataforma .etapa-tit .opc { text-transform: none; letter-spacing: 0; font-family: 'Inter', sans-serif; }
