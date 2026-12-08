@@ -56,7 +56,7 @@ async function chamarClaude(chave, corpo) {
     body: JSON.stringify({ model: MODELO, max_tokens: 4000, output_config: { effort: 'low' }, tool_choice: { type: 'auto', disable_parallel_tool_use: true }, ...corpo })
   });
   const dados = await resposta.json().catch(() => ({}));
-  if (!resposta.ok) throw new Error((dados.error && dados.error.message) || 'Erro ao consultar a IA.');
+  if (!resposta.ok) throw new Error((dados.error && dados.error.message) || 'Erro ao consultar o analisador.');
   return dados;
 }
 
